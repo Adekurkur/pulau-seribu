@@ -1,0 +1,18 @@
+{
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test domain.test.js tests/cms.test.js",
+    "test:browser": "node tests/browser.mjs",
+    "reset-password": "node scripts/reset-password.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}
