@@ -207,4 +207,5 @@ export const server = http.createServer(async (req, res) => {
     } else res.end();
   }
 });
-if (process.env.NO_LISTEN !== '1') server.listen(port, process.env.HOST || '127.0.0.1');
+if (process.env.NO_LISTEN !== '1' && !process.env.VERCEL) server.listen(port, process.env.HOST || '127.0.0.1');
+export default server;
