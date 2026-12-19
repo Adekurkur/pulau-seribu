@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceA
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
 const labels={dashboard:'Ringkasan',history:'Riwayat perubahan',users:'Pengguna',account:'Akun saya'}
-const brand='<a class="brand" href="/admin"><img src="/logo.svg" alt=""><span>GamaTour<small>CONTENT STUDIO</small></span></a>'
+const brand='<a class="brand" href="/admin"><img src="/logo.svg" alt=""><span>GTA<small>GAMA TRAVEL AGENT</small></span></a>'
 async function api(path,data){
  const r=await fetch('/api/admin/'+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)})
  const result=await r.json();if(!r.ok){if(r.status===401&&user){user=null;dirty=false;await start()}throw Error(result.error||'Permintaan gagal')}

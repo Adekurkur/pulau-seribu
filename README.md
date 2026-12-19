@@ -1,4 +1,4 @@
-# GamaTour · Phase 1 dan Phase 2
+# GTA · Gama Travel Agent
 
 Website publik dan CMS internal untuk review lokal. Foto masih berupa ilustrasi sementara. Node.js 24+ diperlukan. SQLite menyimpan draft, versi publik, pengguna, sesi, audit dan redirect. Sharp memproses gambar.
 
