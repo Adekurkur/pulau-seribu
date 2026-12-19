@@ -1,6 +1,6 @@
-# SeribuTrip · Phase 1 dan Phase 2
+# GamaTour · Phase 1 dan Phase 2
 
-Website publik dan CMS internal untuk review lokal. Nama brand dan foto masih sementara. Node.js 24+ diperlukan. SQLite menyimpan draft, versi publik, pengguna, sesi, audit dan redirect. Sharp memproses gambar.
+Website publik dan CMS internal untuk review lokal. Foto masih berupa ilustrasi sementara. Node.js 24+ diperlukan. SQLite menyimpan draft, versi publik, pengguna, sesi, audit dan redirect. Sharp memproses gambar.
 
 ## Menjalankan
 

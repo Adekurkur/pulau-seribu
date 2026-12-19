@@ -3,7 +3,7 @@ const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceA
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
 const labels={dashboard:'Ringkasan',history:'Riwayat perubahan',users:'Pengguna',account:'Akun saya'}
-const brand='<a class="brand" href="/admin"><img src="/logo.svg" alt=""><span>SeribuTrip<small>CONTENT STUDIO</small></span></a>'
+const brand='<a class="brand" href="/admin"><img src="/logo.svg" alt=""><span>GamaTour<small>CONTENT STUDIO</small></span></a>'
 async function api(path,data){
  const r=await fetch('/api/admin/'+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)})
  const result=await r.json();if(!r.ok){if(r.status===401&&user){user=null;dirty=false;await start()}throw Error(result.error||'Permintaan gagal')}
@@ -169,6 +169,7 @@ function account(){
 }
 async function start(){
  const s=await api('status');user=s.user
+ if(s.storageReady===false){app.innerHTML='<main class="auth">'+brand+'<section class="card"><h1>Panel admin belum tersedia</h1><p>Website sudah dapat dilihat. Agar perubahan konten tersimpan di Vercel, hubungkan database Turso ke proyek ini.</p><a href="/">← Kembali ke website</a></section></main>';return}
  const reset=new URLSearchParams(location.hash.slice(1)).get('reset')
  if(!user||reset){
  app.innerHTML='<main class="auth">'+brand+'<section class="card"><h1>'+(reset?'Atur password baru':s.setup?'Siapkan akun pemilik':'Selamat datang')+'</h1><p>'+(reset?'Tautan hanya berlaku sekali selama 30 menit.':s.setup?'Buat Super Admin pertama untuk mulai mengelola website.':'Masuk untuk mengelola paket dan cerita perjalanan.')+'</p><div id="formerror" role="alert" class="formerror" hidden></div><form id="auth">'+(!reset?'<label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username"></label>':'')+'<label class="field"><span>Password'+(s.setup||reset?' (minimal 12 karakter)':'')+'</span><input name="password" type="password" required '+(s.setup||reset?'minlength="12"':'')+' maxlength="128" autocomplete="'+(s.setup||reset?'new-password':'current-password')+'"></label>'+(s.setup&&s.setupTokenRequired?'<label class="field"><span>Token setup</span><input name="setupToken" type="password" required></label>':'')+'<button class="primary">'+(reset?'Simpan password':s.setup?'Buat akun pemilik':'Masuk ke panel')+'</button></form><p class="muted">Lupa password? Minta tautan reset kepada Super Admin.</p><a href="/">← Kembali ke website</a></section></main>'
