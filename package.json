@@ -2,7 +2,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test domain.test.js tests/cms.test.js",
+    "test": "node --test domain.test.js tests/cms.test.js tests/documents.test.js",
     "test:browser": "node tests/browser.mjs",
     "reset-password": "node scripts/reset-password.mjs"
   },

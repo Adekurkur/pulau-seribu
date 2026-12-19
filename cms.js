@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { db, dir, row, records, unpack, transaction, log, route, remoteDatabase, readOnlyDeployment } from './lib/store.js';
 import { schemas, roles } from './public/admin-schema.js';
 import { validate, references, Fault } from './lib/validate.js';
+import { documentApi, printDocument } from './lib/documents.js';
 const digest = s => createHash('sha256').update(s).digest('hex');
 const hash = p => {
   const salt = randomBytes(16).toString('hex');
@@ -122,7 +123,7 @@ async function save(user, type, id, data, version, action) {
 export async function cms(req, res) {
   const url = new URL(req.url, 'http://localhost'),
     path = url.pathname;
-  if (!path.startsWith('/api/admin') && path !== '/admin' && path !== '/admin/') return false;
+  if (!path.startsWith('/api/admin') && path !== '/admin' && path !== '/admin/' && !/^\/admin\/document\/[a-f0-9-]{36}\/print$/.test(path)) return false;
   const headers = {
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex, nofollow',
@@ -146,6 +147,14 @@ export async function cms(req, res) {
     return true;
   }
   try {
+    if (/^\/admin\/document\/[a-f0-9-]{36}\/print$/.test(path)) {
+      const viewer = await session(req);
+      if (!viewer) throw new Fault('Masuk ke admin terlebih dahulu', 401);
+      const printable = await printDocument(path.split('/')[3], viewer);
+      res.writeHead(200, {...headers, 'Content-Type':'text/html; charset=utf-8'});
+      res.end(printable);
+      return true;
+    }
     if (readOnlyDeployment && path !== '/api/admin/status') throw new Fault('CMS online memerlukan database persisten. Hubungkan Turso di Vercel.', 503);
     const user = await session(req);
     if (!['GET', 'POST'].includes(req.method)) throw new Fault('Metode tidak didukung', 405);
@@ -221,6 +230,7 @@ export async function cms(req, res) {
       return true;
     }
     if (!user) throw new Fault('Silakan masuk terlebih dahulu', 401);
+    if (await documentApi(path, req.method, b, user, send)) return true;
     if (path === '/api/admin/logout' && req.method === 'POST') {
       await db.prepare('DELETE FROM sessions WHERE token=?').run(user.token);
       res.setHeader('Set-Cookie', 'cms=; Path=/; Max-Age=0' + secure());

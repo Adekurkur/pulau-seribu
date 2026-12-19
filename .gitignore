@@ -11,3 +11,5 @@ outputs/
 .DS_Store
 test-results/
 playwright-report/
+
+output/pdf/

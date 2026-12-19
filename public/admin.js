@@ -1,4 +1,5 @@
 import {schemas,defaults,route} from './admin-schema.js'
+import {documentsUI} from './documents.js'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
@@ -20,7 +21,7 @@ const title=r=>r.data.title||r.data.brand||r.id
 async function refresh(){const c=await api('content');records=c.records;permissions=c.permissions;publish=c.publish}
 function head(title,sub='',actions=''){return '<div class="pagehead"><div><h1>'+esc(title)+'</h1><p>'+esc(sub)+'</p></div><div class="actions">'+actions+'</div></div>'}
 function shell(){
- app.innerHTML='<div class="shell"><aside class="sidebar">'+brand+'<nav><button data-nav="dashboard" class="'+(view==='dashboard'?'active':'')+'"><img src="/compass.svg" alt="">Ringkasan</button><div class="navcaption">KELOLA KONTEN</div>'+permissions.filter(x=>x!=='settings').map(type=>'<button data-nav="'+type+'" class="'+(view===type?'active':'')+'"><img src="/'+schemas[type].icon+'.svg" alt="">'+schemas[type].label+'</button>').join('')+'<div class="navcaption">PENGATURAN</div>'+(permissions.includes('settings')?'<button data-nav="settings">Website & navigasi</button>':'')+(publish?'<button data-nav="history">Riwayat perubahan</button><button data-nav="users">Pengguna & akses</button>':'')+'<button data-nav="account">Akun saya</button></nav></aside><div class="content"><header class="topbar"><button class="mobilemenu" aria-label="Buka menu" aria-expanded="false">☰</button><a href="/" target="_blank" rel="noopener">Lihat website ↗</a><div class="identity"><strong>'+esc(user.email)+'</strong>'+esc(user.role)+'</div></header><main id="main" tabindex="-1"></main></div></div>'
+ app.innerHTML='<div class="shell"><aside class="sidebar">'+brand+'<nav><button data-nav="dashboard" class="'+(view==='dashboard'?'active':'')+'"><img src="/compass.svg" alt="">Ringkasan</button><div class="navcaption">KELOLA KONTEN</div>'+permissions.filter(x=>x!=='settings').map(type=>'<button data-nav="'+type+'" class="'+(view===type?'active':'')+'"><img src="/'+schemas[type].icon+'.svg" alt="">'+schemas[type].label+'</button>').join('')+(user.role==='Super Admin'||user.role==='Marketing'?'<div class="navcaption">MASTER DATA DOKUMEN</div><button data-nav="quotes">Penawaran</button><button data-nav="invoices">Invoice</button>':'')+'<div class="navcaption">PENGATURAN</div>'+(permissions.includes('settings')?'<button data-nav="settings">Website & navigasi</button>':'')+(publish?'<button data-nav="history">Riwayat perubahan</button><button data-nav="users">Pengguna & akses</button>':'')+'<button data-nav="account">Akun saya</button></nav></aside><div class="content"><header class="topbar"><button class="mobilemenu" aria-label="Buka menu" aria-expanded="false">☰</button><a href="/" target="_blank" rel="noopener">Lihat website ↗</a><div class="identity"><strong>'+esc(user.email)+'</strong>'+esc(user.role)+'</div></header><main id="main" tabindex="-1"></main></div></div>'
  document.querySelectorAll('[data-nav]').forEach(b=>b.onclick=()=>go(b.dataset.nav))
  $('.mobilemenu').onclick=e=>{const open=$('.sidebar').classList.toggle('open');e.currentTarget.setAttribute('aria-expanded',open)}
 }
@@ -28,6 +29,7 @@ async function go(v){
  if(dirty&&!await confirm('Tinggalkan perubahan?','Perubahan yang belum disimpan akan hilang.'))return
  clearTimeout(noticeTimer);$('#toast').style.display='none';dirty=false;edit=null;view=v;filter='';status='';page=1;await refresh();shell()
  if(v==='dashboard')dashboard()
+ else if(v==='quotes'||v==='invoices')await documentsUI(api,$('#main'),toast).index(v==='quotes'?'quote':'invoice')
  else if(v==='users')await users()
  else if(v==='history')await history()
  else if(v==='account')account()

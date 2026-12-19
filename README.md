@@ -33,6 +33,14 @@ Jangan expose port Node langsung jika menggunakan reverse proxy HTTPS. Gunakan S
 
 Perubahan slug menghasilkan redirect 301. Slug harus unik dan tidak berbenturan dengan halaman sistem. Navigasi hanya boleh diterbitkan menuju halaman publik atau redirect yang valid. Pengarsipan halaman yang masih menjadi tujuan navigasi ditolak.
 
+## Penawaran dan Invoice lokal
+
+Super Admin dan Marketing dapat membuka **Penawaran** atau **Invoice** dari bagian Master Data Dokumen di admin. Isi **Identitas bisnis** sekali untuk nama, alamat, kontak, identitas pajak, dan rekening yang tampil di dokumen. Buat penawaran dengan pelanggan dan rincian biaya. Invoice dapat dibuat manual atau melalui tombol **Buat Invoice dari Penawaran** pada penawaran yang sudah tersimpan. Nomor `PEN-TAHUN-0001` dan `INV-TAHUN-0001` dibuat otomatis, dengan riwayat perubahan di audit CMS.
+
+Setelah dokumen disimpan, buka **Cetak / Simpan PDF**, lalu pilih printer atau **Save as PDF** di dialog browser. Dokumen ini hanya dapat dibuka oleh pengguna admin yang berwenang. Status pembayaran ditandai manual; fitur ini belum melakukan pembayaran atau pengiriman otomatis.
+
+Cetakan Penawaran memakai format surat A4 dengan kop GTA, nomor/tanggal/perihal, penerima, rincian harga dan durasi, total, ketentuan, serta ruang tanda tangan. Nama dan jabatan penandatangan diisi melalui **Identitas bisnis**. Durasi pada tiap rincian biaya bersifat opsional.
+
 Bagian pengaturan mencakup nama/logo, WhatsApp, email, Google Analytics, konten beranda, slideshow, footer, menu dan SEO homepage. Setiap paket, destinasi, artikel dan halaman memiliki SEO serta foto berbagi. Halaman informasi umum dan landing page dapat dibuat di menu Halaman. Body menggunakan paragraf teks biasa untuk menjaga format dan keamanan.
 
 Foto menerima JPG, PNG atau WebP, maksimal 8 MB dan 25 megapiksel, satu frame. MIME dan isi diperiksa, gambar di-decode dan diubah menjadi WebP berukuran maksimum 1920 dan 720 piksel. Alt text dan sumber izin wajib diisi. SVG, video, PDF dan gambar animasi tidak diterima. Perpustakaan dibatasi 2.000 gambar. Unggahan langsung tersedia sebagai aset, sementara konten yang memakai gambar tetap mengikuti alur publikasi.

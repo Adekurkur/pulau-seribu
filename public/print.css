@@ -1,0 +1,104 @@
+@font-face {
+  font-family: Jakarta;
+  src: url('/font.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@page { size: A4 portrait; margin: 16mm 18mm 17mm }
+* { box-sizing: border-box }
+:root { --ink: #122f40; --accent: #006b70; --border: #b2c7cc }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: #e9eff1;
+  font: 10.5pt/1.4 Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.toolbar, .paper { max-width: 210mm; margin: auto }
+.toolbar { display: flex; gap: 10px; padding: 14px 0 }
+button {
+  color: white; background: var(--accent); border: 0; border-radius: 7px;
+  padding: 11px 16px; cursor: pointer; font-weight: bold;
+}
+#close { background: white; color: var(--ink) }
+.paper {
+  background: white; padding: 16mm 18mm 17mm; min-height: 297mm;
+  margin-bottom: 24px; box-shadow: 0 4px 18px #163b4017;
+  overflow-wrap: anywhere;
+}
+header {
+  padding-bottom: 4mm; margin-bottom: 4mm;
+  text-align: center; border-bottom: 2pt solid var(--accent);
+}
+.brand { display: flex; gap: 3mm; align-items: center; justify-content: center }
+.brand img { width: 11mm; height: 11mm; padding: 1.4mm; background: var(--ink); border-radius: 50% }
+h1, h2, h3, .total { font-family: Jakarta, Arial, sans-serif }
+h1 { margin: 0; font-size: 18pt; line-height: 1.2; letter-spacing: -.45pt; font-weight: 800 }
+h2 { color: var(--accent); font-size: 17pt; margin: 0 0 3mm }
+h3 { font-size: 10pt; margin: 0 0 1mm; break-after: avoid }
+header p { margin: 1mm 0 0; font-size: 9pt; color: #3c5360; white-space: pre-line }
+header .company-name { margin-top: 3mm; font-weight: 700; font-size: 10pt; color: var(--ink) }
+dl { margin: 0 0 4mm }
+dl div { display: grid; grid-template-columns: 23mm 1fr }
+dt { color: #375360 }
+dd { margin: 0; padding-left: 4mm; position: relative }
+dd::before { content: ":"; position: absolute; left: 0 }
+dl div:last-child dd { font-weight: bold }
+.recipient { margin-bottom: 4mm }
+strong { display: block }
+p { margin: 0 0 3mm; orphans: 2; widows: 2 }
+.recipient p, .notes p, .signature p { margin: 0; white-space: pre-line }
+table {
+  border-collapse: collapse; table-layout: fixed; width: 100%;
+  font-size: 9.5pt; line-height: 1.35;
+}
+.index { width: 7% }
+.duration { width: 14% }
+.quantity { width: 14% }
+.price { width: 20% }
+th, td {
+  padding: 2.4mm 2mm;
+  border: .65pt solid var(--border);
+  vertical-align: middle; text-align: left;
+}
+th { background: #e5f2f1; color: #104447; font-size: 9pt; border-top: 1.3pt solid var(--accent) }
+.num { text-align: center; padding-inline: .6mm }
+.money { text-align: right }
+.summary { width: 88mm; max-width: 100%; margin: 2mm 0 5mm auto; font-size: 10pt }
+.summary div { display: flex; gap: 3mm; justify-content: space-between; padding: 1mm 2mm }
+.summary b { text-align: right; font-weight: inherit }
+.summary .total {
+  margin-top: 1mm; padding-block: 2mm;
+  border-block: 1pt solid var(--accent);
+  color: var(--accent); font-size: 10.5pt; font-weight: 800;
+}
+.notes { margin-bottom: 4mm; font-size: 10pt }
+.settlement { display: flex; flex-wrap: wrap; align-items: center; gap: 4mm; margin: 3mm 0; break-inside: avoid }
+.settlement .summary { margin: 0 0 0 auto }
+.payment {
+  flex: 1 1 74mm;
+  border-left: 2pt solid var(--accent); padding-left: 3mm;
+  font-size: 9.5pt; break-inside: avoid;
+}
+.payment h3 { color: var(--accent); margin: 0 }
+.closing { margin-top: 3mm }
+.signature { padding-top: 12mm }
+.line { width: 49mm; border-bottom: .75pt solid #627a83 }
+.signature p { margin-top: 1mm; font-size: 9.5pt }
+@media screen and (max-width: 795px) {
+  .toolbar { padding: 12px }
+  .paper { padding: 5vw; min-height: 0; font-size: clamp(12px, 2vw, 14px) }
+  h1 { font-size: clamp(16px, 3vw, 22px) }
+  table, th { font-size: clamp(9px, 1.8vw, 12px) }
+  td, th { padding: 6px 3px }
+  .summary, .summary .total { font-size: 12px }
+}
+@media print {
+  body, .paper { background: white }
+  .paper { width: auto; max-width: none; min-height: 0; padding: 0; margin: 0; box-shadow: none }
+  .toolbar { display: none }
+  .brand img, th { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  thead { display: table-header-group }
+  tr, header, dl, .recipient, .summary, .closing { break-inside: avoid }
+  tr:last-child, table, .intro { break-after: avoid }
+}
