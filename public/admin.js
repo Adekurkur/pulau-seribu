@@ -66,7 +66,7 @@ function field(f,v,key=f.key,disabled=false){
  if(f.type==='boolean')return '<label class="field check" for="'+id+'"><input type="checkbox" '+attr+(v?' checked':'')+'><span>'+label+'</span></label>'
  if(['refs','medias'].includes(f.type)){
  const type=f.type==='medias'?'media':f.collection,options=records.filter(r=>r.type===type&&!r.archived)
- html='<div class="choices" data-multi="'+key+'">'+(options.length?options.map(r=>'<label class="check"><input type="checkbox" value="'+r.id+'" '+(v.includes(r.id)?'checked ':'')+(disabled?'disabled':'')+'>'+(f.type==='medias'&&med(r.id)?'<img width="64" height="48" src="'+esc(med(r.id).thumb)+'" alt="">':'')+'<span>'+esc(title(r))+'</span></label>').join(''):'<small>Tambahkan '+esc(schemas[type].label.toLowerCase())+' terlebih dahulu.</small>')+'</div>'
+ html='<div class="choices" data-multi="'+key+'">'+(options.length?options.map(r=>'<label class="check"><input type="checkbox" value="'+r.id+'" '+((Array.isArray(v)&&v.includes(r.id))?'checked ':'')+(disabled?'disabled':'')+'>'+(f.type==='medias'&&med(r.id)?'<img width="64" height="48" src="'+esc(med(r.id).thumb)+'" alt="">':'')+'<span>'+esc(title(r))+'</span></label>').join(''):'<small>Tambahkan '+esc(schemas[type].label.toLowerCase())+' terlebih dahulu.</small>')+'</div>'
  }else if(['select','ref','media'].includes(f.type)){
  const options=f.type==='select'?f.options.map(o=>[o,o]):records.filter(r=>r.type===(f.type==='media'?'media':f.collection)&&!r.archived).map(r=>[r.id,title(r)+(r.live?'':' (draft)')])
  html='<select '+attr+'>'+ (f.type==='select'?'':'<option value="">Pilih '+esc(f.label.toLowerCase())+'</option>')+options.map(([id,label])=>'<option value="'+esc(id)+'" '+(v===id?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
