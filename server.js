@@ -89,10 +89,12 @@ export const server = http.createServer(async (req, res) => {
       if (!m) return '';
       return '<img src="' + h(hero ? m.url : m.thumb) + '" ' + (hero ? 'fetchpriority="high"' : 'loading="lazy"') + ' alt="' + h(m.alt || alt) + '">';
     };
+    const hostname = (req.headers.host || '').split(':')[0].toLowerCase();
+    const isGtaDomain = hostname === 'gamapulauseribu.com' || hostname === 'www.gamapulauseribu.com';
     const brand = h(settings.brand),
       phone = settings.phone || process.env.WHATSAPP || '',
       email = settings.email || process.env.EMAIL || '',
-      ga = preview ? '' : settings.ga || process.env.GA_ID || '';
+      ga = preview ? '' : settings.ga || process.env.GA_ID || (isGtaDomain ? 'G-QJVMXS3LN3' : '');
     const logo = '<a class="logo" href="/"><img width="46" height="46" src="' + h(media(settings.logo)?.thumb || '/logo.svg') + '" alt="">' + brand + '</a>';
     const packages = data.packages,
       destinations = data.destinations,
