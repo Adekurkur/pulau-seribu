@@ -9,7 +9,7 @@ import {defaults,schemas} from '../public/admin-schema.js'
 const cwd=process.cwd(),dir=mkdtempSync(join(tmpdir(),'seribu-uat-')),base='http://127.0.0.1:3219'
 let proc,logs='',owner,editor,marketing,ops
 async function start(){
- proc=spawn(process.execPath,['server.js'],{cwd,env:{...process.env,DATA_DIR:dir,PORT:'3219',SITE_URL:base}})
+ proc=spawn(process.execPath,['server.js'],{cwd,env:{...process.env,DATA_DIR:dir,PORT:'3219',SITE_URL:base,SHOW_PACKAGE_INFORMATION:'0'}})
  proc.stdout.on('data',b=>logs+=b);proc.stderr.on('data',b=>logs+=b)
  for(let n=0;n<100;n++){try{const r=await fetch(base+'/api/admin/status');if(r.ok)return}catch{}await wait(60)}
  throw Error(logs)
@@ -89,7 +89,13 @@ test('Phase 2 CMS acceptance',async t=>{
  assert.equal((await save('packages',r.id,{...r.data,schedules:[{date:'2030-02-30',end:'',capacity:2,unit:'peserta',variant:'',active:true}]})).status,400)
  const d={...r.data,included:['uat-facility'],meetingPointId:'uat-meeting',rates:[{...rate,max:4},{...rate,min:5,amount:90000},{...rate,kind:'musim',start:'2030-01-01',end:'2030-01-31',amount:150000},{...rate,kind:'tanggal',start:'2030-01-15',amount:200000}]}
  assert.equal((await save('packages',r.id,d,'publish')).status,200)
- const html=await (await fetch(base+'/paket/st01')).text();assert.match(html,/Makan siang/);assert.match(html,/Dermaga UAT/)
+ const html=await (await fetch(base+'/paket/st01')).text()
+ assert.doesNotMatch(html,/<h[23]>(Rencana perjalanan|Fasilitas|Titik temu|Ketentuan|Ulasan)<\/h[23]>/)
+ assert.doesNotMatch(html,/Makan siang|Dermaga UAT/)
+ assert.match(html,/<form id="inquiry"/)
+ const published=(await record('packages',r.id)).live
+ assert.deepEqual(published.included,['uat-facility'])
+ assert.equal(published.meetingPointId,'uat-meeting')
  const f=await record('facilities','uat-facility')
  assert.equal((await api('archive',{type:f.type,id:f.id,version:f.version})).status,400)
  })

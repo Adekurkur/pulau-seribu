@@ -18,6 +18,7 @@ Setup tanpa token hanya diizinkan dari loopback. Untuk deployment di host lain, 
 | DATA_DIR | Default storage. Database dan file media harus berada di volume persisten |
 | SETUP_TOKEN | Token untuk pembuatan pemilik pertama dari jaringan nonlokal |
 | WHATSAPP / EMAIL / GA_ID | Fallback opsional jika nilai kontak/analitik di CMS kosong |
+| SHOW_PACKAGE_INFORMATION | Isi `1` untuk menampilkan rencana perjalanan, fasilitas, titik temu, ketentuan, dan ulasan pada detail paket. Bagian tersebut disembunyikan secara bawaan. |
 | CHROMIUM_PATH | Opsional, executable browser khusus untuk tes |
 
 Jangan expose port Node langsung jika menggunakan reverse proxy HTTPS. Gunakan SITE_URL yang persis sama dengan origin browser. Aktifkan HTTPS pada proxy. Batasi akses host/volume kepada pemelihara aplikasi.
