@@ -16,4 +16,5 @@
 .description-input .ql-editor .ql-size-small{font-size:13px}
 .description-input .ql-editor .ql-size-large{font-size:20px}
 .description-input .ql-editor .ql-size-huge{font-size:26px}
+.description-toolbar[hidden],.description-input[hidden],.description-fallback[hidden]{display:none}
 .docitem{display:grid;grid-template-columns:minmax(220px,3fr) repeat(4,minmax(105px,1fr)) 38px;gap:10px;align-items:end;padding:12px 0;border-bottom:1px solid #dfe8ec}.docitem label{display:grid;gap:5px;font-size:12px;font-weight:600}.docitem input{width:100%;min-width:0}.docitem button{height:38px}.docitem+button{margin-top:15px}@media(max-width:760px){.docitem{grid-template-columns:1fr 1fr}.docitem label:first-child{grid-column:1/-1}.docitem button{width:44px}}

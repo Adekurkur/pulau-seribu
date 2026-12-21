@@ -56,12 +56,33 @@ function list(){
  $('#prev').onclick=()=>{page--;list()};$('#next').onclick=()=>{page++;list()}
 }
 const descriptionEditors = new WeakMap()
+let quillLoad
 
-function descriptionField(key, disabled) {
+function loadDescriptionEditor() {
+ if (typeof window.Quill === 'function') return Promise.resolve(window.Quill)
+ quillLoad ??= new Promise((resolve, reject) => {
+  const script = document.createElement('script')
+  script.src = '/admin-assets/quill.js?v=2.0.2'
+  script.onload = () => {
+   if (typeof window.Quill === 'function') resolve(window.Quill)
+   else reject(new Error('Editor format belum tersedia'))
+  }
+  script.onerror = () => reject(new Error('Editor format gagal dimuat'))
+  document.head.append(script)
+ }).catch(error => {
+  quillLoad = undefined
+  throw error
+ })
+ return quillLoad
+}
+
+function descriptionField(key, value, disabled) {
  const state = disabled ? ' disabled' : ''
- return `<div class="field wide" data-description-editor>
-  <span class="field-caption" id="label-${key}">Deskripsi</span>
-  <div class="description-toolbar" role="group" aria-label="Format deskripsi">
+ return `<div class="field wide" data-description-editor data-field="${key}">
+  <label class="field-caption" id="label-${key}" for="plain-${key}">Deskripsi</label>
+  <textarea class="description-fallback" id="plain-${key}" rows="6" maxlength="15000"${state}>${esc(descriptionText(value))}</textarea>
+  <small class="description-editor-status" role="status" hidden></small>
+  <div class="description-toolbar" role="group" aria-label="Format deskripsi" hidden>
    <button type="button" class="ql-bold" title="Tebal" aria-label="Tebal"${state}><strong>B</strong></button>
    <button type="button" class="ql-italic" title="Miring" aria-label="Miring"${state}><em>I</em></button>
    <button type="button" class="ql-underline" title="Garis bawah" aria-label="Garis bawah"${state}><u>U</u></button>
@@ -74,33 +95,56 @@ function descriptionField(key, disabled) {
     <option value="huge">${descriptionSizes.huge} px</option>
    </select>
   </div>
-  <div class="description-input" id="f-${key}" data-field="${key}" data-readonly="${disabled}"></div>
+  <div class="description-input" id="f-${key}" hidden></div>
  </div>`
 }
 
-function mountDescriptionEditor(container, value) {
- const toolbar = container.parentElement.querySelector('.description-toolbar')
- const editor = new window.Quill(container, {
-  modules: {toolbar, history: {userOnly: true}},
-  formats: [...descriptionMarks,'size','list'],
-  readOnly: container.dataset.readonly === 'true'
- })
- if (Array.isArray(value)) editor.setContents(value, 'silent')
- else editor.setText(value ?? '', 'silent')
- editor.root.setAttribute('role','textbox')
- editor.root.setAttribute('aria-multiline','true')
- editor.root.setAttribute('aria-labelledby','label-'+container.dataset.field)
- const state = {editor, changed: false}
- descriptionEditors.set(container, state)
- editor.on('text-change', () => {
+async function mountDescriptionEditor(field, value) {
+ const fallback = field.querySelector('.description-fallback')
+ const toolbar = field.querySelector('.description-toolbar')
+ const container = field.querySelector('.description-input')
+ const state = {fallback, editor: null, changed: false}
+ descriptionEditors.set(field, state)
+ fallback.addEventListener('input', () => {
   state.changed = true
   dirty = true
  })
+ try {
+  const Quill = await loadDescriptionEditor()
+  if (!field.isConnected) return
+  const editor = new Quill(container, {
+   modules: {toolbar, history: {userOnly: true}},
+   formats: [...descriptionMarks,'size','list'],
+   readOnly: fallback.disabled
+  })
+  if (!state.changed && Array.isArray(value)) editor.setContents(value, 'silent')
+  else editor.setText(state.changed ? fallback.value : value ?? '', 'silent')
+  editor.root.setAttribute('role','textbox')
+  editor.root.setAttribute('aria-multiline','true')
+  editor.root.setAttribute('aria-labelledby','label-'+field.dataset.field)
+  state.editor = editor
+  editor.on('text-change', () => {
+   state.changed = true
+   dirty = true
+  })
+  toolbar.hidden = false
+  container.hidden = false
+  if (document.activeElement === fallback) {
+   editor.setSelection(fallback.selectionStart, fallback.selectionEnd - fallback.selectionStart, 'silent')
+   editor.focus()
+  }
+  fallback.hidden = true
+ } catch {
+  const status = field.querySelector('.description-editor-status')
+  status.textContent = 'Editor format belum termuat. Anda masih bisa mengedit dalam mode teks biasa.'
+  status.hidden = false
+ }
 }
 
-function readDescription(container, original) {
- const {editor,changed} = descriptionEditors.get(container)
+function readDescription(field, original) {
+ const {editor,fallback,changed} = descriptionEditors.get(field)
  if (!changed) return original ?? ''
+ if (!editor) return fallback.value
  const operations = editor.getContents().ops
  return operations.some(operation => operation.attributes) ? operations : descriptionText(operations)
 }
@@ -110,7 +154,7 @@ function field(f,v,key=f.key,disabled=false){
  const label=esc(f.label)+(f.required?' <abbr title="Wajib diisi">*</abbr>':'')
  const help=f.help?'<small>'+esc(f.help)+'</small>':''
  let html=''
- if(f.type==='richtext')return descriptionField(key,disabled)
+ if(f.type==='richtext')return descriptionField(key,v,disabled)
  if(f.type==='rows'){
  html='<div class="repeater" data-repeater="'+key+'">'+(v??[]).map((r,i)=>'<div class="repeat"><div class="repeathead"><b>'+esc(f.label)+' '+(i+1)+'</b><div class="actions"><button type="button" data-up="'+key+'|'+i+'" '+(i===0||disabled?'disabled':'')+' aria-label="Pindah ke atas">↑</button><button type="button" data-remove="'+key+'|'+i+'" '+(disabled?'disabled':'')+'>Hapus</button></div></div><div class="formgrid">'+f.fields.map(c=>field(c,r[c.key],key+'.'+i+'.'+c.key,disabled)).join('')+'</div></div>').join('')+'<button type="button" data-add="'+key+'" '+(disabled?'disabled':'')+'>+ Tambah '+esc(f.label.toLowerCase())+'</button></div>'
  return '<div class="field wide"><span>'+label+'</span>'+help+html+'</div>'
@@ -160,8 +204,8 @@ function openEditor(r){
  $('#main').innerHTML=head(r.version?title(r):'Tambah '+sc.singular,'Perubahan draft tidak mengubah versi yang sudah terbit.','<button id="back">← Kembali</button>')+'<form id="editor"><div class="editor"><div class="editmain"><div id="formerror" class="formerror" role="alert" hidden></div>'+(op?'<p class="notice">Role Operasional hanya dapat mengubah jadwal dan kapasitas. Super Admin menerbitkan perubahan.</p>':'')+sections.map(([name,keys])=>'<section class="card"><h2 class="sectiontitle">'+name+'</h2><div class="formgrid">'+keys.map(key=>{const f=sc.fields.find(f=>f.key===key);return field(f,d[key],key,!!r.archived||op&&!['scheduleMode','schedules'].includes(key))}).join('')+'</div></section>').join('')+(seo.length?'<section class="card"><h2 class="sectiontitle">SEO & tampilan saat dibagikan</h2><p class="muted">Kosongkan untuk menggunakan judul, deskripsi dan foto konten.</p><div class="formgrid">'+seo.map(f=>field(f,d[f.key],f.key,!!r.archived||op)).join('')+'</div></section>':'')+'</div><aside class="editaside"><div class="card"><h3>Status konten</h3>'+badge(r)+'<p class="muted">'+(r.version?'Versi '+r.version+' · '+date(r.updated):'Belum disimpan')+'</p>'+(r.archived?(publish?'<button type="button" id="unarchive">Pulihkan arsip</button>':''):'<button class="primary" type="submit" id="save">Simpan draft</button>'+(publish?'<button class="gold" type="button" id="publish">Publikasikan</button>':'')+(r.version&&route(type,d)?'<a class="button" id="preview" href="/preview/'+type+'/'+r.id+'" target="_blank" rel="noopener">Preview draft ↗</a>':'')+(r.live&&route(type,r.live)?'<a class="button" href="'+esc(route(type,r.live))+'" target="_blank" rel="noopener">Lihat versi publik ↗</a>':''))+(r.version?'<button type="button" id="history">Riwayat perubahan</button>':'')+(publish&&r.version&&!r.archived&&type!=='settings'?'<button type="button" class="danger" id="archive">Arsipkan konten</button>':'')+'</div></aside></div></form>'
  $('#back').onclick=()=>go(view)
  const form=$('#editor');form.oninput=()=>dirty=true;form.onchange=()=>dirty=true
- for(const container of form.querySelectorAll('[data-description-editor] .description-input')){
-  mountDescriptionEditor(container,d[container.dataset.field])
+ for(const field of form.querySelectorAll('[data-description-editor]')){
+  mountDescriptionEditor(field,d[field.dataset.field])
  }
  if(r.version===0&&$('#f-title')&&$('#f-slug')){
  let automatic=true
