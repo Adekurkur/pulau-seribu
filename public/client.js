@@ -10,6 +10,69 @@ function slide(i){
  $('.counter').textContent='0'+(index+1)
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>slide(index+Number(b.dataset.step)))
+
+const gallery = $('[data-package-gallery]')
+if (gallery) {
+ const mainPhoto = gallery.querySelector(':scope > img')
+ const strip = gallery.querySelector('.package-thumbnails')
+ const photos = [...strip.querySelectorAll('[data-gallery-src]')]
+ const playback = gallery.querySelector('[data-gallery-play]')
+ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+ let currentPhoto = 0
+ let playing = !reducedMotion.matches
+ let animation
+
+ function selectPhoto(position, direction) {
+  const next = (position + photos.length) % photos.length
+  if (next === currentPhoto) return
+  photos[currentPhoto].setAttribute('aria-pressed', 'false')
+  currentPhoto = next
+  const selected = photos[next]
+  selected.setAttribute('aria-pressed', 'true')
+  mainPhoto.src = selected.dataset.gallerySrc
+  mainPhoto.alt = selected.dataset.galleryAlt
+  const behavior = reducedMotion.matches ? 'instant' : 'smooth'
+  strip.scrollTo({ left: selected.offsetLeft + (selected.offsetWidth - strip.clientWidth) / 2, behavior })
+  if (!reducedMotion.matches) {
+   animation?.cancel()
+   animation = mainPhoto.animate(
+    [{ opacity: 0.55, transform: `translateX(${direction * 4}%)` }, { opacity: 1, transform: 'translateX(0)' }],
+    { duration: 280, easing: 'ease-out' }
+   )
+  }
+ }
+
+ function updatePlayback() {
+  playback.textContent = playing ? 'Jeda' : 'Putar otomatis'
+ }
+
+ photos.forEach((thumbnail, position) => {
+  thumbnail.onclick = () => selectPhoto(position, position > currentPhoto ? 1 : -1)
+ })
+ gallery.querySelectorAll('[data-gallery-step]').forEach(button => {
+  button.onclick = () => {
+   const direction = Number(button.dataset.galleryStep)
+   selectPhoto(currentPhoto + direction, direction)
+  }
+ })
+ playback.onclick = () => {
+  playing = !playing
+  updatePlayback()
+ }
+ reducedMotion.addEventListener('change', event => {
+  if (!event.matches) return
+  playing = false
+  updatePlayback()
+ })
+ updatePlayback()
+ setInterval(() => {
+  const bounds = mainPhoto.getBoundingClientRect()
+  if (playing && !document.hidden && bounds.bottom > 0 && bounds.top < innerHeight && !gallery.matches(':hover, :focus-within')) {
+   selectPhoto(currentPhoto + 1, 1)
+  }
+ }, 5000)
+}
+
 const form=$('#inquiry')
 if(form?.dataset.rates){
  const rates=JSON.parse(form.dataset.rates)

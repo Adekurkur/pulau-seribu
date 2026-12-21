@@ -90,7 +90,28 @@ footer p,footer label{color:#c4d7df}
 .catalog .finder{box-shadow:none;margin-top:15px}
 .catalog input,#inquiry input,#inquiry select,textarea{width:100%;border-radius:10px;border:1px solid #bbcdd5;background:white;padding:12px}
 .detail{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;align-items:start}
+.detail>div{min-width:0}
 .detail h3{margin-top:26px}
+.package-gallery{margin-bottom:20px;overflow:hidden}
+.package-gallery>img{display:block}
+.package-thumbnails{
+ position:relative;display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding:4px;
+ overscroll-behavior-x:contain;scrollbar-width:thin
+}
+.package-thumbnail{
+ flex:0 0 clamp(68px,12vw,102px);padding:2px;border:2px solid transparent;
+ border-radius:10px;background:white
+}
+.package-thumbnail[aria-pressed="true"]{border-color:var(--blue)}
+.package-thumbnail:focus-visible,.package-gallery-controls button:focus-visible{
+ outline:2px solid var(--blue);outline-offset:2px
+}
+.detail .package-thumbnail img{display:block;height:clamp(46px,8vw,66px);border-radius:6px}
+.package-gallery-controls{display:flex;align-items:center;justify-content:flex-end;gap:7px;padding:4px}
+.package-gallery-controls button{
+ min-width:36px;min-height:36px;padding:5px 9px;border:1px solid var(--line);
+ border-radius:9px;background:white;font-size:.8rem
+}
 .package-prices{margin-block:28px}
 .package-prices h2{margin-bottom:12px}
 .price-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
