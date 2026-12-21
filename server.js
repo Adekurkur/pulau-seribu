@@ -3,6 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { cms, session } from './cms.js';
 import { db, dir, ensureStore, publicData, row, unpack, route, remoteDatabase } from './lib/store.js';
 import { roles } from './public/admin-schema.js';
+import { descriptionSizes, descriptionText } from './public/description-format.js';
 import { price } from './public/domain.js';
 const port = Number(process.env.PORT || 3000),
   origin = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:' + port)).replace(/\/$/, '');
@@ -19,6 +20,30 @@ const arrow = icon('arrow-right'),
 const chat = '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-4 2 1 8t9 2v-1l-4-2-1.5 1.5q-3-1-4-4L10 9 9 6z"/></svg>';
 const paras = s => String(s || '').split(/\n\s*\n/).map(p => '<p>' + h(p).replaceAll('\n', '<br>') + '</p>').join('');
 const rupiah = amount => 'Rp ' + amount.toLocaleString('id-ID');
+
+function formattedDescription(value) {
+  if (!Array.isArray(value)) return paras(value);
+  const paragraphs = [];
+  let line = '';
+  for (const { insert, attributes = {} } of value) {
+    const segments = insert.split('\n');
+    for (const [index, segment] of segments.entries()) {
+      if (index) {
+        paragraphs.push(line);
+        line = '';
+      }
+      if (!segment) continue;
+      let text = h(segment);
+      if (attributes.bold) text = '<strong>' + text + '</strong>';
+      if (attributes.italic) text = '<em>' + text + '</em>';
+      if (attributes.underline) text = '<u>' + text + '</u>';
+      if (Object.hasOwn(descriptionSizes, attributes.size)) text = '<span class="ql-size-' + h(attributes.size) + '">' + text + '</span>';
+      line += text;
+    }
+  }
+  if (line) paragraphs.push(line);
+  return '<div class="formatted-description">' + join(paragraphs, p => '<p>' + (p || '<br>') + '</p>') + '</div>';
+}
 
 function packagePriceTable(rows) {
   if (!rows.length) return '';
@@ -70,6 +95,12 @@ export const server = http.createServer(async (req, res) => {
       });
       res.end(body);
     };
+    if (u === '/admin-assets/quill.js') {
+      return send('text/javascript', readFileSync(new URL('./node_modules/quill/dist/quill.js', import.meta.url)));
+    }
+    if (u === '/admin-assets/quill.css') {
+      return send('text/css', readFileSync(new URL('./node_modules/quill/dist/quill.core.css', import.meta.url)));
+    }
     if (/^\/[\w-]+\.(webp|woff2|svg|js|css)$/.test(u) && existsSync('public' + u)) return send({
       webp: 'image/webp',
       woff2: 'font/woff2',
@@ -193,13 +224,13 @@ export const server = http.createServer(async (req, res) => {
     const comparable = p => p.rates.filter(r => r.kind === 'dasar' && !r.variant && r.min === 1 && r.max === null && r.unit === 'orang');
     const max = Number(q.get('harga')) || 0,
       term = (q.get('q') || '').toLowerCase().trim();
-    const filtered = packages.filter(p => [p.title, p.code, p.description].join(' ').toLowerCase().includes(term) && (!q.get('pulau') || p.destinationId === q.get('pulau')) && (!q.get('jenis') || p.categoryId === q.get('jenis')) && (!q.get('durasi') || String(p.days) === q.get('durasi')) && (!max || comparable(p).some(r => r.amount <= max)));
+    const filtered = packages.filter(p => [p.title, p.code, descriptionText(p.description)].join(' ').toLowerCase().includes(term) && (!q.get('pulau') || p.destinationId === q.get('pulau')) && (!q.get('jenis') || p.categoryId === q.get('jenis')) && (!q.get('durasi') || String(p.days) === q.get('durasi')) && (!max || comparable(p).some(r => r.amount <= max)));
     add('/paket', 'Paket Wisata', '<form class="catalog"><input name="q" placeholder="Cari pulau atau paket wisata" aria-label="Kata kunci" value="' + h(q.get('q') || '') + '">' + (packages.some(p => comparable(p).length) ? '<label>Maksimum estimasi Rp per orang<input type="number" min="1" name="harga" value="' + (max || '') + '"></label>' : '') + '<div class="finder">' + filters() + search + '</div></form><div class="row"><b>' + filtered.length + ' paket ditemukan</b><a class="more" href="/paket">Reset filter</a></div>' + (filtered.length ? cards(filtered) : '<p>Belum ada paket yang sesuai. <a href="/paket">Reset filter</a> atau <a href="/kontak">tanyakan perjalanan khusus</a>.</p>'));
     add('/destinasi', 'Destinasi', '<div class="chips">' + join(data.regions, r => '<a href="' + route('regions', r) + '">' + h(r.title) + '</a>') + '</div>' + places(destinations));
     for (const r of data.regions) add(route('regions', r), r.title, '<p>' + h(r.province) + ', ' + h(r.country) + '</p>' + places(destinations.filter(d => d.regionId === r.id)), r, '/destinasi');
     const catalog = (item) => item.gallery?.length ? '<h2>Galeri foto</h2><div class="photo-catalog">' + join(item.gallery.filter(id => id !== item.image), id => photo(id, item.title)) + '</div>' : '';
     for (const c of categories) add(route('categories', c), c.title, photo(c.image, c.title, true) + paras(c.description) + catalog(c) + cards(packages.filter(p => p.categoryId === c.id)), c, '/paket');
-    for (const d of destinations) add(route('destinations', d), d.title, photo(d.image, d.title, true) + paras(d.description) + catalog(d) + (d.map ? '<a href="' + h(d.map) + '" target="_blank" rel="noopener">' + pin + ' Lihat peta destinasi</a>' : '') + section('Paket terkait', cards(packages.filter(p => p.destinationId === d.id))), d, '/destinasi');
+    for (const d of destinations) add(route('destinations', d), d.title, photo(d.image, d.title, true) + formattedDescription(d.description) + catalog(d) + (d.map ? '<a href="' + h(d.map) + '" target="_blank" rel="noopener">' + pin + ' Lihat peta destinasi</a>' : '') + section('Paket terkait', cards(packages.filter(p => p.destinationId === d.id))), d, '/destinasi');
     for (const p of packages) {
       const schedule = p.schedules.filter(s => s.active && s.date >= new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10)),
         rs = rates(p),
@@ -215,7 +246,7 @@ export const server = http.createServer(async (req, res) => {
         p.showTerms && ('<h3>Ketentuan</h3>' + paras(p.terms || 'Mintalah rincian biaya, perubahan jadwal dan pembatalan sebelum menyetujui penawaran.')),
         p.showReviews && ('<h3>Ulasan</h3>' + quotes(data.testimonials.filter(t => t.packageId === p.id)))
       ].filter(Boolean).join('');
-      const detail = '<div class="detail"><div>' + packageGallery(p) + paras(p.description) + packagePriceTable(tablePrices) + information + '</div><form id="inquiry"' + (showEstimate ? ' data-rates="' + h(JSON.stringify(rs)) + '"' : '') + '><small>' + h(p.code) + ' · ' + duration(p.days) + '</small><h2 id="price">' + h(packagePriceSummary(rs, tablePrices)) + '</h2>' + (p.demo ? '<p>Contoh paket untuk ditinjau. Rute dan fasilitas belum disahkan.</p>' : '') + '<p>Harga estimasi dapat berubah sesuai tanggal, jumlah peserta dan varian. Konfirmasi harga akhir dengan tim.</p><b>Jadwal ' + h(p.scheduleMode) + '</b>' + (p.scheduleMode === 'tetap' ? schedule.length ? '<ul>' + scheduleText + '</ul>' : '<p>Tanggal keberangkatan belum diumumkan.</p>' : '<p>Ajukan tanggal untuk dikonfirmasi.</p>') + '<p>Kapasitas merupakan informasi, bukan ketersediaan langsung.</p>' + (p.variants.length ? select('variant', 'Varian', p.variants.map(v => [v.name, v.name])) : '') + '<label>Tanggal pilihan' + (p.scheduleMode === 'tetap' && schedule.length ? '<select name="date"><option value="">Pilih tanggal</option>' + join([...new Set(schedule.map(s => s.date))], date => '<option>' + date + '</option>') + '</select>' : '<input type="date" name="date" min="' + new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) + '">') + '</label><label>Jumlah peserta<input name="count" type="number" min="1" max="9999" placeholder="Opsional"></label>' + (showEstimate ? '<p id="price-estimate" aria-live="polite" hidden></p>' : '') + wa('detail', p, 'Tanya via WhatsApp') + '<button type="button" id="share">' + icon('copy') + ' Salin tautan</button></form></div>';
+      const detail = '<div class="detail"><div>' + packageGallery(p) + formattedDescription(p.description) + packagePriceTable(tablePrices) + information + '</div><form id="inquiry"' + (showEstimate ? ' data-rates="' + h(JSON.stringify(rs)) + '"' : '') + '><small>' + h(p.code) + ' · ' + duration(p.days) + '</small><h2 id="price">' + h(packagePriceSummary(rs, tablePrices)) + '</h2>' + (p.demo ? '<p>Contoh paket untuk ditinjau. Rute dan fasilitas belum disahkan.</p>' : '') + '<p>Harga estimasi dapat berubah sesuai tanggal, jumlah peserta dan varian. Konfirmasi harga akhir dengan tim.</p><b>Jadwal ' + h(p.scheduleMode) + '</b>' + (p.scheduleMode === 'tetap' ? schedule.length ? '<ul>' + scheduleText + '</ul>' : '<p>Tanggal keberangkatan belum diumumkan.</p>' : '<p>Ajukan tanggal untuk dikonfirmasi.</p>') + '<p>Kapasitas merupakan informasi, bukan ketersediaan langsung.</p>' + (p.variants.length ? select('variant', 'Varian', p.variants.map(v => [v.name, v.name])) : '') + '<label>Tanggal pilihan' + (p.scheduleMode === 'tetap' && schedule.length ? '<select name="date"><option value="">Pilih tanggal</option>' + join([...new Set(schedule.map(s => s.date))], date => '<option>' + date + '</option>') + '</select>' : '<input type="date" name="date" min="' + new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10) + '">') + '</label><label>Jumlah peserta<input name="count" type="number" min="1" max="9999" placeholder="Opsional"></label>' + (showEstimate ? '<p id="price-estimate" aria-live="polite" hidden></p>' : '') + wa('detail', p, 'Tanya via WhatsApp') + '<button type="button" id="share">' + icon('copy') + ' Salin tautan</button></form></div>';
       add(route('packages', p), p.title, detail, p, '/paket');
     }
     add('/blog', 'Cerita & Panduan', articles(data.articles));
@@ -250,14 +281,14 @@ export const server = http.createServer(async (req, res) => {
         parent: ''
       };
     const metaTitle = (entity.seoTitle || title) + ' | ' + settings.brand,
-      description = entity.seoDescription || entity.description || title + ' — Informasi perjalanan Kepulauan Seribu bersama ' + settings.brand,
+      description = entity.seoDescription || descriptionText(entity.description) || title + ' — Informasi perjalanan Kepulauan Seribu bersama ' + settings.brand,
       share = media(entity.shareImage || entity.image || settings.shareImage || settings.heroImages[0]);
     const extra = [['/faq', 'FAQ'], ['/testimoni', 'Testimoni'], ['/kontak', 'Kontak'], ...data.pages.map(p => [route('pages', p), p.title])].map(([path, label]) => ({
       path,
       label
     }));
     const nav = settings.navigation.filter(n => n.enabled);
-    const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + h(metaTitle) + '</title><meta name="description" content="' + h(description) + '"><link rel="canonical" href="' + h(origin + targetPath) + '"><meta property="og:title" content="' + h(metaTitle) + '"><meta property="og:description" content="' + h(description) + '"><meta property="og:type" content="website"><meta property="og:url" content="' + h(origin + targetPath) + '">' + (share ? '<meta property="og:image" content="' + h(origin + share.url) + '">' : '') + (preview || entity.noindex || !found ? '<meta name="robots" content="noindex,nofollow">' : '') + '<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css?v=package-gallery"><script type="module" src="/client.js?v=package-gallery"></script></head><body data-product="' + h(entity.code ? entity.id : '') + '" data-brand="' + brand + '" data-phone="' + h(phone) + '" data-ga="' + h(ga) + '">' + (preview ? '<div class="preview-banner">Preview draft · Hanya tim internal yang dapat melihat halaman ini. <a href="/admin">Kembali ke admin</a></div>' : '') + '<header class="' + (targetPath === '/' ? 'overlay' : '') + '"><div class="wrap row">' + logo + '<nav>' + links(nav) + '</nav>' + wa('header', null, 'Hubungi Kami') + '<button class="toggle" aria-label="Menu" aria-expanded="false">' + icon('menu') + '</button></div></header>' + (targetPath === '/' ? body : '<main class="wrap inner"><div class="crumb"><a href="/">Beranda</a> / ' + (parent && pages.has(parent) ? '<a href="' + parent + '">' + h(pages.get(parent).title) + '</a> / ' : '') + h(title) + '</div><h1>' + h(title) + '</h1>' + body + '</main>') + '<footer><div class="wrap">' + logo + '<div class="footlinks">' + links(nav) + links(extra) + '</div><p>' + h(settings.footer) + '</p><label><input type="checkbox" id="consent"> Izinkan analitik kunjungan</label></div></footer><dialog><form method="dialog"><button aria-label="Tutup">' + icon('x') + '</button></form><h3>Pratinjau WhatsApp</h3><p>Nomor resmi belum diatur. Belum ada pesan yang dikirim.</p><textarea readonly aria-label="Pesan"></textarea><button id="copy" class="primary">Salin pesan</button></dialog></body></html>';
+    const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + h(metaTitle) + '</title><meta name="description" content="' + h(description) + '"><link rel="canonical" href="' + h(origin + targetPath) + '"><meta property="og:title" content="' + h(metaTitle) + '"><meta property="og:description" content="' + h(description) + '"><meta property="og:type" content="website"><meta property="og:url" content="' + h(origin + targetPath) + '">' + (share ? '<meta property="og:image" content="' + h(origin + share.url) + '">' : '') + (preview || entity.noindex || !found ? '<meta name="robots" content="noindex,nofollow">' : '') + '<link rel="icon" href="/logo.svg"><link rel="stylesheet" href="/style.css?v=description-format"><script type="module" src="/client.js?v=package-gallery"></script></head><body data-product="' + h(entity.code ? entity.id : '') + '" data-brand="' + brand + '" data-phone="' + h(phone) + '" data-ga="' + h(ga) + '">' + (preview ? '<div class="preview-banner">Preview draft · Hanya tim internal yang dapat melihat halaman ini. <a href="/admin">Kembali ke admin</a></div>' : '') + '<header class="' + (targetPath === '/' ? 'overlay' : '') + '"><div class="wrap row">' + logo + '<nav>' + links(nav) + '</nav>' + wa('header', null, 'Hubungi Kami') + '<button class="toggle" aria-label="Menu" aria-expanded="false">' + icon('menu') + '</button></div></header>' + (targetPath === '/' ? body : '<main class="wrap inner"><div class="crumb"><a href="/">Beranda</a> / ' + (parent && pages.has(parent) ? '<a href="' + parent + '">' + h(pages.get(parent).title) + '</a> / ' : '') + h(title) + '</div><h1>' + h(title) + '</h1>' + body + '</main>') + '<footer><div class="wrap">' + logo + '<div class="footlinks">' + links(nav) + links(extra) + '</div><p>' + h(settings.footer) + '</p><label><input type="checkbox" id="consent"> Izinkan analitik kunjungan</label></div></footer><dialog><form method="dialog"><button aria-label="Tutup">' + icon('x') + '</button></form><h3>Pratinjau WhatsApp</h3><p>Nomor resmi belum diatur. Belum ada pesan yang dikirim.</p><textarea readonly aria-label="Pesan"></textarea><button id="copy" class="primary">Salin pesan</button></dialog></body></html>';
     send('text/html; charset=utf-8', html, found ? 200 : 404, preview ? {
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex, nofollow'

@@ -2,6 +2,7 @@ const f=(key,label,type='text',extra={})=>({key,label,type,...extra})
 const title=f('title','Judul','text',{required:true,max:150})
 const slug=f('slug','Alamat halaman (slug)','slug',{required:true,help:'Huruf kecil, angka, dan tanda hubung. Perubahan setelah publikasi membuat redirect otomatis.'})
 const description=f('description','Deskripsi','textarea',{max:15000})
+const formattedDescription={...description,type:'richtext'}
 const image=f('image','Foto utama','media')
 const seo=[f('seoTitle','Judul pencarian Google','text',{max:100}),f('seoDescription','Deskripsi pencarian','textarea',{max:320}),f('shareImage','Foto untuk dibagikan','media'),f('noindex','Sembunyikan dari mesin pencari','boolean')]
 const texts=(key,label)=>f(key,label,'lines',{help:'Satu item per baris.'})
@@ -15,7 +16,7 @@ export const packageSectionFields=[
 ]
 export const schemas={
  packages:{label:'Paket wisata',singular:'paket',icon:'compass',fields:[
- title,slug,f('code','Kode paket','text',{required:true,max:30}),f('categoryId','Jenis paket','ref',{collection:'categories',required:true}),f('destinationId','Destinasi','ref',{collection:'destinations',required:true}),description,image,f('gallery','Galeri foto','medias'),
+ title,slug,f('code','Kode paket','text',{required:true,max:30}),f('categoryId','Jenis paket','ref',{collection:'categories',required:true}),f('destinationId','Destinasi','ref',{collection:'destinations',required:true}),formattedDescription,image,f('gallery','Galeri foto','medias'),
  f('days','Durasi (hari)','number',{required:true,min:1,max:365,default:2}),f('demo','Tandai sebagai contoh paket','boolean',{default:true}),
  f('itinerary','Rencana perjalanan','rows',{fields:[f('day','Hari','number',{min:1,required:true,default:1}),f('time','Waktu kegiatan'),f('activity','Kegiatan','textarea',{required:true})]}),
  f('included','Fasilitas termasuk','refs',{collection:'facilities'}),f('excluded','Fasilitas tidak termasuk','refs',{collection:'facilities'}),f('meetingPointId','Titik temu','ref',{collection:'meetingPoints'}),f('terms','Ketentuan paket','textarea'),
@@ -33,7 +34,7 @@ export const schemas={
   ]
  }),
  f('scheduleMode','Mode jadwal','select',{options:['fleksibel','tetap'],default:'fleksibel'}),f('schedules','Jadwal & kapasitas','rows',{fields:[f('date','Tanggal mulai','date',{required:true}),f('end','Tanggal selesai','date'),f('variant','Nama varian (opsional)'),f('capacity','Kapasitas indikatif','number',{required:true,min:1}),f('unit','Satuan kapasitas','select',{options:['peserta','unit','slot'],default:'peserta'}),f('active','Aktif','boolean',{default:true})]}),...seo]},
- destinations:{label:'Destinasi',singular:'destinasi',icon:'map-pin',fields:[title,slug,f('regionId','Wilayah','ref',{collection:'regions',required:true}),description,image,f('gallery','Katalog foto','medias',{help:'Pilih beberapa foto dari Media. Foto utama tampil pada kartu destinasi.'}),f('map','Tautan peta','url'),...seo]},
+ destinations:{label:'Destinasi',singular:'destinasi',icon:'map-pin',fields:[title,slug,f('regionId','Wilayah','ref',{collection:'regions',required:true}),formattedDescription,image,f('gallery','Katalog foto','medias',{help:'Pilih beberapa foto dari Media. Foto utama tampil pada kartu destinasi.'}),f('map','Tautan peta','url'),...seo]},
  categories:{label:'Jenis paket',singular:'jenis paket',icon:'compass',fields:[title,slug,description,image,f('gallery','Katalog foto','medias',{help:'Pilih beberapa foto dari Media. Foto utama tampil pada halaman jenis paket.'})]},
  regions:{label:'Wilayah',singular:'wilayah',icon:'map-pin',fields:[title,slug,f('country','Negara','text',{required:true,default:'Indonesia'}),f('province','Provinsi'),f('timezone','Zona waktu','select',{options:['Asia/Jakarta','Asia/Makassar','Asia/Jayapura'],default:'Asia/Jakarta'})]},
  facilities:{label:'Fasilitas',singular:'fasilitas',icon:'check',fields:[title,description]},

@@ -85,6 +85,10 @@ footer p,footer label{color:#c4d7df}
 .inner>img,.detail img{width:100%;height:clamp(235px,34vw,460px);border-radius:22px;object-fit:cover}
 .inner section{margin:45px 0}
 .inner p a,.detail a,.crumb a:hover{text-decoration:underline}
+.formatted-description p{font-size:16px;white-space:pre-wrap}
+.formatted-description .ql-size-small{font-size:13px}
+.formatted-description .ql-size-large{font-size:20px}
+.formatted-description .ql-size-huge{font-size:26px}
 .crumb{color:#536a77;font-size:14px}
 .catalog,#inquiry,details{background:#f1f7f8;border-radius:18px;padding:24px;margin-bottom:28px}
 .catalog .finder{box-shadow:none;margin-top:15px}
