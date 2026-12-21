@@ -1,6 +1,6 @@
-import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=description-format'
+import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=description-lists'
 import {documentsUI} from './documents.js'
-import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js'
+import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-lists'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
@@ -65,6 +65,8 @@ function descriptionField(key, disabled) {
    <button type="button" class="ql-bold" title="Tebal" aria-label="Tebal"${state}><strong>B</strong></button>
    <button type="button" class="ql-italic" title="Miring" aria-label="Miring"${state}><em>I</em></button>
    <button type="button" class="ql-underline" title="Garis bawah" aria-label="Garis bawah"${state}><u>U</u></button>
+   <button type="button" class="ql-list" value="bullet" title="Daftar bullet" aria-label="Daftar bullet"${state}>• Daftar</button>
+   <button type="button" class="ql-list" value="ordered" title="Daftar bernomor" aria-label="Daftar bernomor"${state}>1. Daftar</button>
    <select class="ql-size" aria-label="Ukuran huruf"${state}>
     <option value="small">${descriptionSizes.small} px</option>
     <option value="" selected>16 px</option>
@@ -80,7 +82,7 @@ function mountDescriptionEditor(container, value) {
  const toolbar = container.parentElement.querySelector('.description-toolbar')
  const editor = new window.Quill(container, {
   modules: {toolbar, history: {userOnly: true}},
-  formats: [...descriptionMarks,'size'],
+  formats: [...descriptionMarks,'size','list'],
   readOnly: container.dataset.readonly === 'true'
  })
  if (Array.isArray(value)) editor.setContents(value, 'silent')
