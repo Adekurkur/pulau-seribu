@@ -9,7 +9,7 @@ import {defaults,schemas} from '../public/admin-schema.js'
 const cwd=process.cwd(),dir=mkdtempSync(join(tmpdir(),'seribu-uat-')),base='http://127.0.0.1:3219'
 let proc,logs='',owner,editor,marketing,ops
 async function start(){
- proc=spawn(process.execPath,['server.js'],{cwd,env:{...process.env,DATA_DIR:dir,PORT:'3219',SITE_URL:base,SHOW_PACKAGE_INFORMATION:'0'}})
+ proc=spawn(process.execPath,['server.js'],{cwd,env:{...process.env,DATA_DIR:dir,PORT:'3219',SITE_URL:base}})
  proc.stdout.on('data',b=>logs+=b);proc.stderr.on('data',b=>logs+=b)
  for(let n=0;n<100;n++){try{const r=await fetch(base+'/api/admin/status');if(r.ok)return}catch{}await wait(60)}
  throw Error(logs)
@@ -96,6 +96,18 @@ test('Phase 2 CMS acceptance',async t=>{
  const published=(await record('packages',r.id)).live
  assert.deepEqual(published.included,['uat-facility'])
  assert.equal(published.meetingPointId,'uat-meeting')
+ const visible={...published,showFacilities:true}
+ assert.equal((await save('packages',r.id,visible,'draft',ops)).status,403)
+ assert.equal((await save('packages',r.id,visible)).status,200)
+ assert.match(await (await fetch(base+'/preview/packages/ST01',{headers:{cookie:owner}})).text(),/Makan siang/)
+ assert.doesNotMatch(await (await fetch(base+'/paket/st01')).text(),/Makan siang/)
+ assert.equal((await save('packages',r.id,visible,'publish')).status,200)
+ const publicWithFacilities=await (await fetch(base+'/paket/st01')).text()
+ assert.match(publicWithFacilities,/<h3>Fasilitas<\/h3>.*Makan siang/)
+ assert.doesNotMatch(publicWithFacilities,/Dermaga UAT/)
+ assert.doesNotMatch(await (await fetch(base+'/paket/st02')).text(),/<h3>Fasilitas<\/h3>/)
+ assert.equal((await save('packages',r.id,{...visible,showFacilities:false},'publish')).status,200)
+ assert.doesNotMatch(await (await fetch(base+'/paket/st01')).text(),/Makan siang/)
  const f=await record('facilities','uat-facility')
  assert.equal((await api('archive',{type:f.type,id:f.id,version:f.version})).status,400)
  })

@@ -18,12 +18,13 @@ Setup tanpa token hanya diizinkan dari loopback. Untuk deployment di host lain, 
 | DATA_DIR | Default storage. Database dan file media harus berada di volume persisten |
 | SETUP_TOKEN | Token untuk pembuatan pemilik pertama dari jaringan nonlokal |
 | WHATSAPP / EMAIL / GA_ID | Fallback opsional jika nilai kontak/analitik di CMS kosong |
-| SHOW_PACKAGE_INFORMATION | Isi `1` untuk menampilkan rencana perjalanan, fasilitas, titik temu, ketentuan, dan ulasan pada detail paket. Bagian tersebut disembunyikan secara bawaan. |
 | CHROMIUM_PATH | Opsional, executable browser khusus untuk tes |
 
 Jangan expose port Node langsung jika menggunakan reverse proxy HTTPS. Gunakan SITE_URL yang persis sama dengan origin browser. Aktifkan HTTPS pada proxy. Batasi akses host/volume kepada pemelihara aplikasi.
 
 ## Mengelola konten
+
+Untuk menampilkan bagian tertentu pada detail paket, buka **Paket Wisata → Kelola → Tampilan detail paket**. Centang bagian yang siap, lalu publikasikan paket. Bagian yang tidak dicentang tetap tersembunyi.
 
 1. Pilih jenis konten di sidebar, lalu Tambah.
 2. Isi form dan pilih media dari perpustakaan. Harga, varian, itinerary, jadwal dan navigasi memakai baris yang bisa ditambah, dihapus, serta dipindahkan.

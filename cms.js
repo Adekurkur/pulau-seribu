@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypt
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { db, dir, row, records, unpack, transaction, log, route, remoteDatabase, readOnlyDeployment } from './lib/store.js';
-import { schemas, roles } from './public/admin-schema.js';
+import { schemas, roles, defaults, packageSectionFields } from './public/admin-schema.js';
 import { validate, references, Fault } from './lib/validate.js';
 import { documentApi, printDocument } from './lib/documents.js';
 const digest = s => createHash('sha256').update(s).digest('hex');
@@ -82,7 +82,14 @@ async function save(user, type, id, data, version, action) {
   if (existing?.archived) throw new Fault('Pulihkan arsip sebelum mengedit');
   if (user.role === 'Operasional') {
     if (!existing) throw new Fault('Operasional tidak dapat membuat paket', 403);
-    const omit = ({schedules, scheduleMode, weekdayPrices = [], ...other}) => ({...other, weekdayPrices});
+    const omit = data => {
+      const { schedules, scheduleMode, ...content } = {
+        ...defaults(packageSectionFields),
+        weekdayPrices: [],
+        ...data
+      };
+      return content;
+    };
     if (JSON.stringify(omit(data)) !== JSON.stringify(omit(existing.data))) throw new Fault('Operasional hanya boleh mengubah jadwal dan kapasitas.', 403);
   }
   let d = await validate(type, id, data, action === 'publish');

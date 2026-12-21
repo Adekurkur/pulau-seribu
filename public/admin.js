@@ -1,4 +1,4 @@
-import {schemas,defaults,route} from './admin-schema.js?v=weekday-prices'
+import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=package-visibility'
 import {documentsUI} from './documents.js'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
@@ -89,7 +89,14 @@ function readFields(defs,obj,prefix=''){
  return d
 }
 const groups={
- packages:[['Informasi paket',['title','slug','code','categoryId','destinationId','description','image','gallery','days','demo']],['Itinerary & fasilitas',['itinerary','included','excluded','meetingPointId','terms']],['Varian & harga',['variants','rates']],['Tabel harga weekday & weekend',['weekdayPrices']],['Jadwal & kapasitas',['scheduleMode','schedules']]],
+ packages:[
+  ['Informasi paket',['title','slug','code','categoryId','destinationId','description','image','gallery','days','demo']],
+  ['Tampilan detail paket',packageSectionFields.map(field=>field.key)],
+  ['Itinerary & fasilitas',['itinerary','included','excluded','meetingPointId','terms']],
+  ['Varian & harga',['variants','rates']],
+  ['Tabel harga weekday & weekend',['weekdayPrices']],
+  ['Jadwal & kapasitas',['scheduleMode','schedules']]
+ ],
  settings:[['Identitas & kontak',['brand','logo','phone','email','ga']],['Beranda',['eyebrow','heroTitle','heroAccent','heroDescription','heroImages','ctaTitle','ctaBody','footer']],['Navigasi',['navigation']]]
 }
 function openEditor(r){
