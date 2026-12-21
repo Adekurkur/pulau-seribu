@@ -1,4 +1,4 @@
-import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=article-editor'
+import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=whatsapp-agents'
 import {documentsUI} from './documents.js'
 import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-lists'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -171,7 +171,7 @@ function field(f,v,key=f.key,disabled=false){
  const options=f.type==='select'?f.options.map(o=>[o,o]):records.filter(r=>r.type===(f.type==='media'?'media':f.collection)&&!r.archived).map(r=>[r.id,title(r)+(r.live?'':' (draft)')])
  html='<select '+attr+'>'+ (f.type==='select'?'':'<option value="">Pilih '+esc(f.label.toLowerCase())+'</option>')+options.map(([id,label])=>'<option value="'+esc(id)+'" '+(v===id?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select>'
  }else if(f.type==='textarea'||f.type==='lines')html='<textarea '+attr+(f.max?'maxlength="'+f.max+'"':'')+' rows="'+(f.key==='body'?12:4)+'">'+esc(f.type==='lines'?v.join('\n'):v)+'</textarea>'
- else html='<input '+attr+' type="'+(['number','date','email','url'].includes(f.type)?f.type:'text')+'" value="'+esc(v??'')+'" '+(f.min!==undefined?'min="'+f.min+'" ':'')+(f.max&&f.type==='number'?'max="'+f.max+'" ':f.max?'maxlength="'+f.max+'" ':'')+'>'
+ else html='<input '+attr+' type="'+(['number','date','email','url','tel'].includes(f.type)?f.type:'text')+'" value="'+esc(v??'')+'" '+(f.min!==undefined?'min="'+f.min+'" ':'')+(f.max&&f.type==='number'?'max="'+f.max+'" ':f.max?'maxlength="'+f.max+'" ':'')+'>'
  if(f.type==='media'&&med(v))html+='<div class="media-preview"><img src="'+esc(med(v).thumb)+'" alt="'+esc(med(v).alt)+'"></div>'
  return '<div class="field '+(['textarea','refs','medias','lines'].includes(f.type)?'wide':'')+'"><label for="'+id+'"><span>'+label+'</span></label>'+html+help+'</div>'
 }
@@ -198,7 +198,7 @@ const groups={
   ['Tabel harga weekday & weekend',['weekdayPrices']],
   ['Jadwal & kapasitas',['scheduleMode','schedules']]
  ],
- settings:[['Identitas & kontak',['brand','logo','phone','email','ga']],['Beranda',['eyebrow','heroTitle','heroAccent','heroDescription','heroImages','ctaTitle','ctaBody','footer']],['Navigasi',['navigation']]]
+ settings:[['Identitas & kontak',['brand','logo','phone','phoneLabel','phoneSecond','phoneSecondLabel','email','ga']],['Beranda',['eyebrow','heroTitle','heroAccent','heroDescription','heroImages','ctaTitle','ctaBody','footer']],['Navigasi',['navigation']]]
 }
 function openEditor(r){
  edit=structuredClone(r)

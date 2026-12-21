@@ -141,6 +141,16 @@ summary{font-weight:750}
 dialog{border:none;border-radius:20px;color:inherit;padding:28px;width:min(92vw,480px)}
 dialog form{float:right}
 dialog::backdrop{background:#001929a8}
+#whatsapp-agents h3{font-size:1.2rem;margin:10px 0 22px}
+.whatsapp-agent-options{display:grid;gap:10px}
+.whatsapp-agent-options a{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;
+ padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#f1f7f8;
+ text-decoration:none;overflow-wrap:anywhere
+}
+.whatsapp-agent-options a:hover,.whatsapp-agent-options a:focus-visible{border-color:var(--blue);background:#e5f4f3}
+.whatsapp-agent-options a strong,.whatsapp-agent-options a small{display:block}
+.whatsapp-agent-options a small{color:#4d6570;font-size:.83em}
 textarea{height:180px;resize:vertical}
 @media(max-width:1050px){
 .wrap{width:91%}

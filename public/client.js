@@ -86,6 +86,9 @@ if(form?.dataset.rates){
  }
 }
 const {phone,ga,product}=document.body.dataset
+const agentPicker=$('#whatsapp-agents')
+const whatsappPreview=$('#whatsapp-preview')||$('dialog')
+const previewMessage=whatsappPreview.querySelector('textarea')
 function event(action,id,source){if(window.gtag)gtag('event',action,{product_id:id,source})}
 function analytics(){
  if(!ga||localStorage.analytics!=='yes'||window.gtag)return
@@ -98,21 +101,33 @@ function analytics(){
  script.src='https://www.googletagmanager.com/gtag/js?id='+ga
  document.head.append(script)
 }
-document.querySelectorAll('[data-wa]').forEach(b=>b.onclick=()=>{
- let f=b.closest('form')
- if(f&&!f.reportValidity())return
- let fields=f?.elements
- let msg=message(b.dataset.wa||'paket wisata Kepulauan Seribu',location.origin+(b.dataset.path||location.pathname),fields?.date.value,fields?.count.value,fields?.variant?.value,document.body.dataset.brand)
- if(phone){
- event('whatsapp_click',b.dataset.id||'',b.dataset.source)
- window.open(whatsapp(phone,msg),'_blank','noopener,noreferrer')
- }else{
- $('textarea').value=msg
- $('dialog').showModal()
+document.querySelectorAll('[data-wa]').forEach(button=>{
+ button.onclick=()=>{
+  const form=button.closest('form')
+  if(form&&!form.reportValidity())return
+  const fields=form?.elements
+  const msg=message(button.dataset.wa||'paket wisata Kepulauan Seribu',location.origin+(button.dataset.path||location.pathname),fields?.date.value,fields?.count.value,fields?.variant?.value,document.body.dataset.brand)
+  const trackClick=()=>event('whatsapp_click',button.dataset.id||'',button.dataset.source)
+  if(agentPicker){
+   for(const link of agentPicker.querySelectorAll('[data-agent-phone]')){
+    link.href=whatsapp(link.dataset.agentPhone,msg)
+    link.onclick=()=>{
+     trackClick()
+     agentPicker.close()
+    }
+   }
+   agentPicker.showModal()
+  }else if(phone){
+   trackClick()
+   window.open(whatsapp(phone,msg),'_blank','noopener,noreferrer')
+  }else{
+   previewMessage.value=msg
+   whatsappPreview.showModal()
+  }
  }
 })
 async function copy(value,b){try{await navigator.clipboard.writeText(value);b.textContent='Tersalin'}catch{prompt('Salin teks ini',value)}}
-$('#copy').onclick=e=>copy($('textarea').value,e.currentTarget)
+$('#copy').onclick=e=>copy(previewMessage.value,e.currentTarget)
 if($('#share'))$('#share').onclick=e=>copy(location.href,e.currentTarget)
 if($('#consent')){
  $('#consent').checked=localStorage.analytics==='yes'
