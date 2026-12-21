@@ -1,5 +1,5 @@
 import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=whatsapp-agents'
-import {documentsUI} from './documents.js'
+import {documentsUI} from './documents.js?v=included'
 import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-lists'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
