@@ -5,6 +5,7 @@ const description=f('description','Deskripsi','textarea',{max:15000})
 const image=f('image','Foto utama','media')
 const seo=[f('seoTitle','Judul pencarian Google','text',{max:100}),f('seoDescription','Deskripsi pencarian','textarea',{max:320}),f('shareImage','Foto untuk dibagikan','media'),f('noindex','Sembunyikan dari mesin pencari','boolean')]
 const texts=(key,label)=>f(key,label,'lines',{help:'Satu item per baris.'})
+const priceUnits=['orang','grup','kamar','unit','malam','kapal','perjalanan']
 export const schemas={
  packages:{label:'Paket wisata',singular:'paket',icon:'compass',fields:[
  title,slug,f('code','Kode paket','text',{required:true,max:30}),f('categoryId','Jenis paket','ref',{collection:'categories',required:true}),f('destinationId','Destinasi','ref',{collection:'destinations',required:true}),description,image,f('gallery','Galeri foto','medias'),
@@ -12,7 +13,17 @@ export const schemas={
  f('itinerary','Rencana perjalanan','rows',{fields:[f('day','Hari','number',{min:1,required:true,default:1}),f('time','Waktu kegiatan'),f('activity','Kegiatan','textarea',{required:true})]}),
  f('included','Fasilitas termasuk','refs',{collection:'facilities'}),f('excluded','Fasilitas tidak termasuk','refs',{collection:'facilities'}),f('meetingPointId','Titik temu','ref',{collection:'meetingPoints'}),f('terms','Ketentuan paket','textarea'),
  f('variants','Varian paket','rows',{fields:[f('name','Nama varian','text',{required:true}),f('description','Keterangan')]}),
- f('rates','Aturan harga','rows',{help:'Kosongkan untuk penawaran. Prioritas tanggal khusus → musim → dasar. Tarif satu prioritas dengan periode dan jumlah yang bertumpuk ditolak.',fields:[f('variant','Nama varian (kosong = semua)'),f('kind','Jenis tarif','select',{options:['dasar','musim','tanggal'],default:'dasar'}),f('amount','Harga estimasi (Rp)','number',{min:1,required:true}),f('unit','Satuan','select',{options:['orang','grup','kamar','unit','malam','kapal','perjalanan'],default:'orang'}),f('min','Jumlah minimum','number',{min:1,default:1,required:true}),f('max','Jumlah maksimum','number',{min:1}),f('start','Mulai berlaku','date'),f('end','Selesai berlaku','date')]}),
+ f('rates','Aturan harga','rows',{help:'Kosongkan untuk penawaran. Prioritas tanggal khusus → musim → dasar. Tarif satu prioritas dengan periode dan jumlah yang bertumpuk ditolak.',fields:[f('variant','Nama varian (kosong = semua)'),f('kind','Jenis tarif','select',{options:['dasar','musim','tanggal'],default:'dasar'}),f('amount','Harga estimasi (Rp)','number',{min:1,required:true}),f('unit','Satuan','select',{options:priceUnits,default:'orang'}),f('min','Jumlah minimum','number',{min:1,default:1,required:true}),f('max','Jumlah maksimum','number',{min:1}),f('start','Mulai berlaku','date'),f('end','Selesai berlaku','date')]}),
+ f('weekdayPrices','Baris harga','rows',{
+  help:'Tampil di halaman paket setelah dipublikasikan. Isi harga dalam angka, misalnya 1315000. Aturan harga di atas digunakan untuk kalkulator estimasi.',
+  fields:[
+   f('label','Tipe kamar atau pilihan paket','text',{required:true,max:150}),
+   f('minimum','Minimum peserta','number',{min:1,max:9999}),
+   f('weekday','Harga weekday (Rp)','number',{min:1,required:true}),
+   f('weekend','Harga weekend (Rp)','number',{min:1,required:true}),
+   f('unit','Harga per','select',{options:priceUnits,default:'orang'})
+  ]
+ }),
  f('scheduleMode','Mode jadwal','select',{options:['fleksibel','tetap'],default:'fleksibel'}),f('schedules','Jadwal & kapasitas','rows',{fields:[f('date','Tanggal mulai','date',{required:true}),f('end','Tanggal selesai','date'),f('variant','Nama varian (opsional)'),f('capacity','Kapasitas indikatif','number',{required:true,min:1}),f('unit','Satuan kapasitas','select',{options:['peserta','unit','slot'],default:'peserta'}),f('active','Aktif','boolean',{default:true})]}),...seo]},
  destinations:{label:'Destinasi',singular:'destinasi',icon:'map-pin',fields:[title,slug,f('regionId','Wilayah','ref',{collection:'regions',required:true}),description,image,f('gallery','Katalog foto','medias',{help:'Pilih beberapa foto dari Media. Foto utama tampil pada kartu destinasi.'}),f('map','Tautan peta','url'),...seo]},
  categories:{label:'Jenis paket',singular:'jenis paket',icon:'compass',fields:[title,slug,description,image,f('gallery','Katalog foto','medias',{help:'Pilih beberapa foto dari Media. Foto utama tampil pada halaman jenis paket.'})]},

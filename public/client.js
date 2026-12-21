@@ -11,8 +11,16 @@ function slide(i){
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>slide(index+Number(b.dataset.step)))
 const form=$('#inquiry')
-if(form){
- form.oninput=()=>$('#price').textContent=price(JSON.parse(form.dataset.rates),form.elements.date.value,Number(form.elements.count.value)||1,form.elements.variant?.value)
+if(form?.dataset.rates){
+ const rates=JSON.parse(form.dataset.rates)
+ const estimate=$('#price-estimate')
+ form.oninput=()=>{
+  const date=form.elements.date.value
+  const count=form.elements.count.value
+  const variant=form.elements.variant?.value
+  estimate.hidden=!date&&!count&&!variant
+  estimate.textContent=estimate.hidden?'':price(rates,date,Number(count)||1,variant)
+ }
 }
 const {phone,ga,product}=document.body.dataset
 function event(action,id,source){if(window.gtag)gtag('event',action,{product_id:id,source})}

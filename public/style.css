@@ -91,6 +91,22 @@ footer p,footer label{color:#c4d7df}
 .catalog input,#inquiry input,#inquiry select,textarea{width:100%;border-radius:10px;border:1px solid #bbcdd5;background:white;padding:12px}
 .detail{display:grid;grid-template-columns:1.65fr 1fr;gap:4vw;align-items:start}
 .detail h3{margin-top:26px}
+.package-prices{margin-block:28px}
+.package-prices h2{margin-bottom:12px}
+.price-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.package-prices table{width:100%;border-collapse:collapse;font-size:.91rem;line-height:1.45}
+.package-prices th,.package-prices td{padding:12px 14px;border-bottom:1px solid var(--line)}
+.package-prices thead{background:#e8f4f3;color:var(--ink)}
+.package-prices tbody tr:nth-child(even){background:#f6fafb}
+.package-prices tbody tr:last-child>*{border-bottom:0}
+.package-prices th:first-child{text-align:left;overflow-wrap:anywhere}
+.package-prices td,.package-prices thead th:not(:first-child){text-align:right;white-space:nowrap}
+.package-prices td strong{color:var(--blue);font-variant-numeric:tabular-nums}
+.package-prices small{display:block;margin-top:3px;color:#4d6570;font-weight:500}
+@media(max-width:520px){
+ .package-prices table{font-size:.78rem}
+ .package-prices th,.package-prices td{padding:9px 7px}
+}
 #inquiry label,#inquiry button{display:block;margin-top:15px;width:100%}
 #inquiry h2{margin-top:12px}
 #inquiry button{display:flex}

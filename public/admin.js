@@ -1,4 +1,4 @@
-import {schemas,defaults,route} from './admin-schema.js'
+import {schemas,defaults,route} from './admin-schema.js?v=weekday-prices'
 import {documentsUI} from './documents.js'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
@@ -60,7 +60,7 @@ function field(f,v,key=f.key,disabled=false){
  const help=f.help?'<small>'+esc(f.help)+'</small>':''
  let html=''
  if(f.type==='rows'){
- html='<div class="repeater" data-repeater="'+key+'">'+v.map((r,i)=>'<div class="repeat"><div class="repeathead"><b>'+esc(f.label)+' '+(i+1)+'</b><div class="actions"><button type="button" data-up="'+key+'|'+i+'" '+(i===0||disabled?'disabled':'')+' aria-label="Pindah ke atas">↑</button><button type="button" data-remove="'+key+'|'+i+'" '+(disabled?'disabled':'')+'>Hapus</button></div></div><div class="formgrid">'+f.fields.map(c=>field(c,r[c.key],key+'.'+i+'.'+c.key,disabled)).join('')+'</div></div>').join('')+'<button type="button" data-add="'+key+'" '+(disabled?'disabled':'')+'>+ Tambah '+esc(f.label.toLowerCase())+'</button></div>'
+ html='<div class="repeater" data-repeater="'+key+'">'+(v??[]).map((r,i)=>'<div class="repeat"><div class="repeathead"><b>'+esc(f.label)+' '+(i+1)+'</b><div class="actions"><button type="button" data-up="'+key+'|'+i+'" '+(i===0||disabled?'disabled':'')+' aria-label="Pindah ke atas">↑</button><button type="button" data-remove="'+key+'|'+i+'" '+(disabled?'disabled':'')+'>Hapus</button></div></div><div class="formgrid">'+f.fields.map(c=>field(c,r[c.key],key+'.'+i+'.'+c.key,disabled)).join('')+'</div></div>').join('')+'<button type="button" data-add="'+key+'" '+(disabled?'disabled':'')+'>+ Tambah '+esc(f.label.toLowerCase())+'</button></div>'
  return '<div class="field wide"><span>'+label+'</span>'+help+html+'</div>'
  }
  if(f.type==='boolean')return '<label class="field check" for="'+id+'"><input type="checkbox" '+attr+(v?' checked':'')+'><span>'+label+'</span></label>'
@@ -89,7 +89,7 @@ function readFields(defs,obj,prefix=''){
  return d
 }
 const groups={
- packages:[['Informasi paket',['title','slug','code','categoryId','destinationId','description','image','gallery','days','demo']],['Itinerary & fasilitas',['itinerary','included','excluded','meetingPointId','terms']],['Varian & harga',['variants','rates']],['Jadwal & kapasitas',['scheduleMode','schedules']]],
+ packages:[['Informasi paket',['title','slug','code','categoryId','destinationId','description','image','gallery','days','demo']],['Itinerary & fasilitas',['itinerary','included','excluded','meetingPointId','terms']],['Varian & harga',['variants','rates']],['Tabel harga weekday & weekend',['weekdayPrices']],['Jadwal & kapasitas',['scheduleMode','schedules']]],
  settings:[['Identitas & kontak',['brand','logo','phone','email','ga']],['Beranda',['eyebrow','heroTitle','heroAccent','heroDescription','heroImages','ctaTitle','ctaBody','footer']],['Navigasi',['navigation']]]
 }
 function openEditor(r){

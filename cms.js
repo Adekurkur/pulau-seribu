@@ -82,7 +82,7 @@ async function save(user, type, id, data, version, action) {
   if (existing?.archived) throw new Fault('Pulihkan arsip sebelum mengedit');
   if (user.role === 'Operasional') {
     if (!existing) throw new Fault('Operasional tidak dapat membuat paket', 403);
-    const omit = d => Object.fromEntries(Object.entries(d).filter(([k]) => !['schedules', 'scheduleMode'].includes(k)));
+    const omit = ({schedules, scheduleMode, weekdayPrices = [], ...other}) => ({...other, weekdayPrices});
     if (JSON.stringify(omit(data)) !== JSON.stringify(omit(existing.data))) throw new Fault('Operasional hanya boleh mengubah jadwal dan kapasitas.', 403);
   }
   let d = await validate(type, id, data, action === 'publish');
