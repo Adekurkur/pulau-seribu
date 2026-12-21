@@ -47,6 +47,7 @@ test('Phase 2 CMS acceptance',async t=>{
  let article
  await t.test('create draft, preview authorization, publication and isolation',async()=>{
  const d={...defaults(schemas.articles.fields),title:'Artikel UAT',slug:'artikel-uat',category:'Panduan',body:'Isi draft pertama',image:'seed-3'}
+ assert.equal((await save('articles','uat-article',{...d,body:[{insert:'\n',attributes:{list:'bullet'}}]},'draft',editor)).status,400)
  article=(await save('articles','uat-article',d,'draft',editor)).data
  assert.equal(article.version,1)
  assert.equal((await fetch(base+'/blog/artikel-uat')).status,404)

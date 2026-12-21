@@ -13,6 +13,7 @@
 .field .description-toolbar select{width:auto;min-height:34px;padding:4px 8px;background:white}
 .description-input.ql-container{border:1px solid #cbdbe2;border-radius:0 0 10px 10px;background:white;color:inherit;font:inherit}
 .description-input .ql-editor{min-height:160px;font-size:16px;line-height:1.65;overflow-wrap:anywhere}
+[data-description-editor][data-field="body"] .ql-editor{min-height:300px}
 .description-input .ql-editor .ql-size-small{font-size:13px}
 .description-input .ql-editor .ql-size-large{font-size:20px}
 .description-input .ql-editor .ql-size-huge{font-size:26px}

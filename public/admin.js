@@ -1,4 +1,4 @@
-import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=description-lists'
+import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=article-editor'
 import {documentsUI} from './documents.js'
 import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-lists'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -76,13 +76,15 @@ function loadDescriptionEditor() {
  return quillLoad
 }
 
-function descriptionField(key, value, disabled) {
+function descriptionField(field, key, value, disabled) {
  const state = disabled ? ' disabled' : ''
+ const label = esc(field.label) + (field.required ? ' <abbr title="Wajib diisi">*</abbr>' : '')
+ const required = field.required ? ' required' : ''
  return `<div class="field wide" data-description-editor data-field="${key}">
-  <label class="field-caption" id="label-${key}" for="plain-${key}">Deskripsi</label>
-  <textarea class="description-fallback" id="plain-${key}" rows="6" maxlength="15000"${state}>${esc(descriptionText(value))}</textarea>
+  <label class="field-caption" id="label-${key}" for="plain-${key}">${label}</label>
+  <textarea class="description-fallback" id="plain-${key}" rows="${field.key === 'body' ? 12 : 6}" maxlength="${field.max}"${state}${required}>${esc(descriptionText(value))}</textarea>
   <small class="description-editor-status" role="status" hidden></small>
-  <div class="description-toolbar" role="group" aria-label="Format deskripsi" hidden>
+  <div class="description-toolbar" role="group" aria-label="Format teks" hidden>
    <button type="button" class="ql-bold" title="Tebal" aria-label="Tebal"${state}><strong>B</strong></button>
    <button type="button" class="ql-italic" title="Miring" aria-label="Miring"${state}><em>I</em></button>
    <button type="button" class="ql-underline" title="Garis bawah" aria-label="Garis bawah"${state}><u>U</u></button>
@@ -122,6 +124,7 @@ async function mountDescriptionEditor(field, value) {
   editor.root.setAttribute('role','textbox')
   editor.root.setAttribute('aria-multiline','true')
   editor.root.setAttribute('aria-labelledby','label-'+field.dataset.field)
+  if (fallback.required) editor.root.setAttribute('aria-required','true')
   state.editor = editor
   editor.on('text-change', () => {
    state.changed = true
@@ -133,6 +136,7 @@ async function mountDescriptionEditor(field, value) {
    editor.setSelection(fallback.selectionStart, fallback.selectionEnd - fallback.selectionStart, 'silent')
    editor.focus()
   }
+  fallback.required = false
   fallback.hidden = true
  } catch {
   const status = field.querySelector('.description-editor-status')
@@ -154,7 +158,7 @@ function field(f,v,key=f.key,disabled=false){
  const label=esc(f.label)+(f.required?' <abbr title="Wajib diisi">*</abbr>':'')
  const help=f.help?'<small>'+esc(f.help)+'</small>':''
  let html=''
- if(f.type==='richtext')return descriptionField(key,v,disabled)
+ if(f.type==='richtext')return descriptionField(f,key,v,disabled)
  if(f.type==='rows'){
  html='<div class="repeater" data-repeater="'+key+'">'+(v??[]).map((r,i)=>'<div class="repeat"><div class="repeathead"><b>'+esc(f.label)+' '+(i+1)+'</b><div class="actions"><button type="button" data-up="'+key+'|'+i+'" '+(i===0||disabled?'disabled':'')+' aria-label="Pindah ke atas">↑</button><button type="button" data-remove="'+key+'|'+i+'" '+(disabled?'disabled':'')+'>Hapus</button></div></div><div class="formgrid">'+f.fields.map(c=>field(c,r[c.key],key+'.'+i+'.'+c.key,disabled)).join('')+'</div></div>').join('')+'<button type="button" data-add="'+key+'" '+(disabled?'disabled':'')+'>+ Tambah '+esc(f.label.toLowerCase())+'</button></div>'
  return '<div class="field wide"><span>'+label+'</span>'+help+html+'</div>'
