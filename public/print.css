@@ -31,7 +31,7 @@ header {
   text-align: center; border-bottom: 2pt solid var(--accent);
 }
 .brand { display: flex; gap: 3mm; align-items: center; justify-content: center }
-.brand img { width: 11mm; height: 11mm; padding: 1.4mm; background: var(--ink); border-radius: 50% }
+.brand img { width: 17mm; height: 17mm; flex-shrink: 0; object-fit: contain }
 h1, h2, h3, .total { font-family: Jakarta, Arial, sans-serif }
 h1 { margin: 0; font-size: 18pt; line-height: 1.2; letter-spacing: -.45pt; font-weight: 800 }
 h2 { color: var(--accent); font-size: 17pt; margin: 0 0 3mm }
