@@ -88,6 +88,7 @@ footer p,footer label{color:#c4d7df}
 .inner section{margin:45px 0}
 .inner p a,.detail a,.crumb a:hover{text-decoration:underline}
 .formatted-description p,.formatted-description li{font-size:16px;white-space:pre-wrap}
+.formatted-description a{color:var(--blue);text-decoration:underline;text-underline-offset:.16em;overflow-wrap:anywhere}
 .formatted-description ul,.formatted-description ol{padding-inline-start:1.65em;margin-block:1em}
 .formatted-description li{padding-inline-start:.15em;margin-bottom:.3em}
 .formatted-description .ql-size-small{font-size:13px}

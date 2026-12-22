@@ -1,6 +1,6 @@
 import {schemas,defaults,route,packageSectionFields} from './admin-schema.js?v=whatsapp-agents'
 import {documentsUI} from './documents.js?v=included'
-import {descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-lists'
+import {descriptionLink,descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-links'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
@@ -90,6 +90,7 @@ function descriptionField(field, key, value, disabled) {
    <button type="button" class="ql-underline" title="Garis bawah" aria-label="Garis bawah"${state}><u>U</u></button>
    <button type="button" class="ql-list" value="bullet" title="Daftar bullet" aria-label="Daftar bullet"${state}>• Daftar</button>
    <button type="button" class="ql-list" value="ordered" title="Daftar bernomor" aria-label="Daftar bernomor"${state}>1. Daftar</button>
+   <button type="button" class="ql-link" title="Tambah atau ubah tautan"${state}>Tautan</button>
    <select class="ql-size" aria-label="Ukuran huruf"${state}>
     <option value="small">${descriptionSizes.small} px</option>
     <option value="" selected>16 px</option>
@@ -99,6 +100,38 @@ function descriptionField(field, key, value, disabled) {
   </div>
   <div class="description-input" id="f-${key}" hidden></div>
  </div>`
+}
+
+function editDescriptionLink(editor) {
+ const range = editor.getSelection()
+ if (!range?.length || !editor.getText(range.index, range.length).trim()) {
+  toast('Sorot dulu teks yang ingin diberi tautan.', true)
+  return
+ }
+
+ const dialog = $('#description-link')
+ const form = dialog.querySelector('form')
+ const input = $('#description-link-url')
+ const {link} = editor.getFormat(range)
+ input.value = typeof link === 'string' ? link : ''
+ input.setCustomValidity('')
+ input.oninput = () => input.setCustomValidity('')
+ form.querySelector('[value="remove"]').hidden = !editor.getContents(range.index, range.length).ops.some(op => op.attributes?.link)
+ form.onsubmit = event => {
+  if (event.submitter?.value !== 'save' || descriptionLink(input.value.trim())) return
+  event.preventDefault()
+  input.setCustomValidity('Masukkan URL yang dimulai dengan https://, http://, atau path seperti /paket.')
+  input.reportValidity()
+ }
+ dialog.returnValue = ''
+ dialog.onclose = () => {
+  if (dialog.returnValue === 'save' || dialog.returnValue === 'remove') {
+   const value = dialog.returnValue === 'remove' ? false : descriptionLink(input.value.trim())
+   editor.formatText(range.index, range.length, 'link', value, 'user')
+  }
+  editor.setSelection(range, 'user')
+ }
+ dialog.showModal()
 }
 
 async function mountDescriptionEditor(field, value) {
@@ -114,10 +147,18 @@ async function mountDescriptionEditor(field, value) {
  try {
   const Quill = await loadDescriptionEditor()
   if (!field.isConnected) return
+  const Delta = Quill.import('delta')
   const editor = new Quill(container, {
-   modules: {toolbar, history: {userOnly: true}},
-   formats: [...descriptionMarks,'size','list'],
+   modules: {
+    toolbar: {container: toolbar, handlers: {link() { editDescriptionLink(this.quill) }}},
+    history: {userOnly: true}
+   },
+   formats: [...descriptionMarks,'size','list','link'],
    readOnly: fallback.disabled
+  })
+  editor.clipboard.addMatcher('A', (node, delta) => {
+   const link = descriptionLink(node.getAttribute('href'))
+   return delta.compose(new Delta().retain(delta.length(), {link: link || null}))
   })
   if (!state.changed && Array.isArray(value)) editor.setContents(value, 'silent')
   else editor.setText(state.changed ? fallback.value : value ?? '', 'silent')

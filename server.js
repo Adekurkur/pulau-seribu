@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { cms, session } from './cms.js';
 import { db, dir, ensureStore, publicData, row, unpack, route, remoteDatabase } from './lib/store.js';
 import { roles } from './public/admin-schema.js';
-import { descriptionLists, descriptionSizes, descriptionText } from './public/description-format.js';
+import { descriptionLink, descriptionLists, descriptionSizes, descriptionText } from './public/description-format.js';
 import { price } from './public/domain.js';
 const port = Number(process.env.PORT || 3000),
   origin = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : process.env.VERCEL_URL ? 'https://' + process.env.VERCEL_URL : 'http://localhost:' + port)).replace(/\/$/, '');
@@ -25,15 +25,24 @@ function formattedContent(value) {
   if (!Array.isArray(value)) return paras(value);
   const lines = [];
   let line = '';
+  let openLink = '';
   for (const { insert, attributes = {} } of value) {
     const segments = insert.split('\n');
+    const link = descriptionLink(attributes.link);
     for (const [index, segment] of segments.entries()) {
       if (index) {
         const list = Object.hasOwn(descriptionLists, attributes.list) ? descriptionLists[attributes.list] : '';
+        if (openLink) line += '</a>';
         lines.push({ text: line, list });
         line = '';
+        openLink = '';
       }
       if (!segment) continue;
+      if (link !== openLink) {
+        if (openLink) line += '</a>';
+        if (link) line += '<a href="' + h(link) + '">';
+        openLink = link;
+      }
       let text = h(segment);
       if (attributes.bold) text = '<strong>' + text + '</strong>';
       if (attributes.italic) text = '<em>' + text + '</em>';
@@ -42,7 +51,7 @@ function formattedContent(value) {
       line += text;
     }
   }
-  if (line) lines.push({ text: line, list: '' });
+  if (line) lines.push({ text: line + (openLink ? '</a>' : ''), list: '' });
 
   const html = [];
   let openList = '';
@@ -319,7 +328,7 @@ export const server = http.createServer(async (req, res) => {
         </a>`)}
       </div>
     </dialog>` : '';
-    const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + h(metaTitle) + '</title><meta name="description" content="' + h(description) + '"><link rel="canonical" href="' + h(origin + targetPath) + '"><meta property="og:title" content="' + h(metaTitle) + '"><meta property="og:description" content="' + h(description) + '"><meta property="og:type" content="website"><meta property="og:url" content="' + h(origin + targetPath) + '">' + (share ? '<meta property="og:image" content="' + h(origin + share.url) + '">' : '') + (preview || entity.noindex || !found ? '<meta name="robots" content="noindex,nofollow">' : '') + '<link rel="icon" href="' + websiteLogo + '"><link rel="stylesheet" href="/style.css?v=gama-brand-name"><script type="module" src="/client.js?v=whatsapp-agents"></script></head><body data-product="' + h(entity.code ? entity.id : '') + '" data-brand="' + brand + '" data-phone="' + h(whatsappAgents[0]?.phone || '') + '" data-ga="' + h(ga) + '">' + (preview ? '<div class="preview-banner">Preview draft · Hanya tim internal yang dapat melihat halaman ini. <a href="/admin">Kembali ke admin</a></div>' : '') + '<header class="' + (targetPath === '/' ? 'overlay' : '') + '"><div class="wrap row">' + logo + '<nav>' + links(nav) + '</nav>' + wa('header', null, 'Hubungi Kami') + '<button class="toggle" aria-label="Menu" aria-expanded="false">' + icon('menu') + '</button></div></header>' + (targetPath === '/' ? body : '<main class="wrap inner"><div class="crumb"><a href="/">Beranda</a> / ' + (parent && pages.has(parent) ? '<a href="' + parent + '">' + h(pages.get(parent).title) + '</a> / ' : '') + h(title) + '</div><h1>' + h(title) + '</h1>' + body + '</main>') + '<footer><div class="wrap">' + logo + '<div class="footlinks">' + links(nav) + links(extra) + '</div><p>' + h(settings.footer) + '</p><label><input type="checkbox" id="consent"> Izinkan analitik kunjungan</label></div></footer>' + agentPicker + '<dialog id="whatsapp-preview"><form method="dialog"><button aria-label="Tutup">' + icon('x') + '</button></form><h3>Pratinjau WhatsApp</h3><p>Nomor resmi belum diatur. Belum ada pesan yang dikirim.</p><textarea readonly aria-label="Pesan"></textarea><button id="copy" class="primary">Salin pesan</button></dialog></body></html>';
+    const html = '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + h(metaTitle) + '</title><meta name="description" content="' + h(description) + '"><link rel="canonical" href="' + h(origin + targetPath) + '"><meta property="og:title" content="' + h(metaTitle) + '"><meta property="og:description" content="' + h(description) + '"><meta property="og:type" content="website"><meta property="og:url" content="' + h(origin + targetPath) + '">' + (share ? '<meta property="og:image" content="' + h(origin + share.url) + '">' : '') + (preview || entity.noindex || !found ? '<meta name="robots" content="noindex,nofollow">' : '') + '<link rel="icon" href="' + websiteLogo + '"><link rel="stylesheet" href="/style.css?v=description-links"><script type="module" src="/client.js?v=whatsapp-agents"></script></head><body data-product="' + h(entity.code ? entity.id : '') + '" data-brand="' + brand + '" data-phone="' + h(whatsappAgents[0]?.phone || '') + '" data-ga="' + h(ga) + '">' + (preview ? '<div class="preview-banner">Preview draft · Hanya tim internal yang dapat melihat halaman ini. <a href="/admin">Kembali ke admin</a></div>' : '') + '<header class="' + (targetPath === '/' ? 'overlay' : '') + '"><div class="wrap row">' + logo + '<nav>' + links(nav) + '</nav>' + wa('header', null, 'Hubungi Kami') + '<button class="toggle" aria-label="Menu" aria-expanded="false">' + icon('menu') + '</button></div></header>' + (targetPath === '/' ? body : '<main class="wrap inner"><div class="crumb"><a href="/">Beranda</a> / ' + (parent && pages.has(parent) ? '<a href="' + parent + '">' + h(pages.get(parent).title) + '</a> / ' : '') + h(title) + '</div><h1>' + h(title) + '</h1>' + body + '</main>') + '<footer><div class="wrap">' + logo + '<div class="footlinks">' + links(nav) + links(extra) + '</div><p>' + h(settings.footer) + '</p><label><input type="checkbox" id="consent"> Izinkan analitik kunjungan</label></div></footer>' + agentPicker + '<dialog id="whatsapp-preview"><form method="dialog"><button aria-label="Tutup">' + icon('x') + '</button></form><h3>Pratinjau WhatsApp</h3><p>Nomor resmi belum diatur. Belum ada pesan yang dikirim.</p><textarea readonly aria-label="Pesan"></textarea><button id="copy" class="primary">Salin pesan</button></dialog></body></html>';
     send('text/html; charset=utf-8', html, found ? 200 : 404, preview ? {
       'Cache-Control': 'no-store',
       'X-Robots-Tag': 'noindex, nofollow'
