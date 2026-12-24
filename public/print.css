@@ -31,7 +31,15 @@ header {
   text-align: center; border-bottom: 2pt solid var(--accent);
 }
 .brand { display: flex; gap: 3mm; align-items: center; justify-content: center }
-.brand img { width: 16.5mm; height: 16.5mm; flex-shrink: 0; object-fit: contain; border-radius: 50% }
+.brand-mark {
+  position: relative; flex: none; width: 16.5mm; height: 16.5mm;
+  border-radius: 50%; overflow: hidden; background: #012c4b;
+}
+.brand-mark img {
+  position: absolute; inset: 18% 0 auto; width: 100%;
+  /* Keep the emblem above the wordmark embedded in the website logo. */
+  clip-path: polygon(0 0, 100% 0, 100% 63%, 36% 63%, 36% 61.5%, 0 61.5%);
+}
 h1, h2, h3, .total { font-family: Jakarta, Arial, sans-serif }
 h1 { margin: 0; font-size: 18pt; line-height: 1.2; letter-spacing: -.45pt; font-weight: 800 }
 h2 { color: var(--accent); font-size: 17pt; margin: 0 0 3mm }
@@ -97,7 +105,7 @@ th { background: #e5f2f1; color: #104447; font-size: 9pt; border-top: 1.3pt soli
   body, .paper { background: white }
   .paper { width: auto; max-width: none; min-height: 0; padding: 0; margin: 0; box-shadow: none }
   .toolbar { display: none }
-  .brand img, th { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+  .brand-mark, th { -webkit-print-color-adjust: exact; print-color-adjust: exact }
   thead { display: table-header-group }
   tr, header, dl, .recipient, .summary, .closing { break-inside: avoid }
   tr:last-child, table, .intro { break-after: avoid }
