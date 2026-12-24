@@ -96,7 +96,9 @@ try{
  await p.getByRole('button',{name:'Simpan draft',exact:true}).click()
  await p.getByText('Draft tersimpan.',{exact:false}).waitFor()
  const destinationPreview=await p.getByRole('link',{name:'Preview draft'}).getAttribute('href')
- assert.match(await (await p.request.get(base+destinationPreview)).text(),/<a href="\/paket">Lihat daftar paket<\/a>/)
+ const destinationDraft=await (await p.request.get(base+destinationPreview)).text()
+ assert.match(destinationDraft,/<a href="\/paket">Lihat daftar paket<\/a>/)
+ assert.doesNotMatch(destinationDraft,/data-protected-content/)
  await p.getByRole('button',{name:'Riwayat perubahan',exact:true}).last().click()
  await p.getByRole('heading',{name:'Riwayat perubahan'}).waitFor()
  await p.screenshot({path:'review/admin-history.png',fullPage:true,animations:'disabled'})
@@ -132,6 +134,29 @@ try{
  await p.getByRole('button',{name:'Menu',exact:true}).click()
  await p.getByRole('link',{name:'Cerita baru',exact:true}).first().click()
  await p.getByRole('heading',{name:'Cerita dari form admin'}).waitFor()
+ for (const path of ['/blog/cerita-form-admin', '/paket', '/paket/st01', '/destinasi', '/destinasi/pari']) {
+  assert.equal((await p.goto(base+path)).status(),200,path)
+  const allowed=await p.evaluate(()=>{
+   const title=document.querySelector('main h1')
+   const image=document.querySelector('main img')
+   const formField=document.querySelector('main input')
+   const event=type=>new Event(type,{bubbles:true,cancelable:true})
+   window.getSelection().selectAllChildren(title)
+   const copy=title.dispatchEvent(event('copy'))
+   const contextMenu=image.dispatchEvent(event('contextmenu'))
+   const drag=image.dispatchEvent(event('dragstart'))
+   const inputCopy=formField?.dispatchEvent(event('copy')) ?? true
+   return {copy, contextMenu, drag, inputCopy, imagePointerEvents:getComputedStyle(image).pointerEvents}
+  })
+  const publicArticle=path.startsWith('/blog/')
+  assert.deepEqual(allowed,{copy:publicArticle, contextMenu:publicArticle, drag:publicArticle, inputCopy:true, imagePointerEvents:publicArticle?'auto':'none'},path)
+  if(path==='/paket/st01'){
+   const image=p.locator('main .detail img').first()
+   await image.evaluate(node=>node.decode())
+   const screenshot=await image.screenshot()
+   assert.equal(screenshot.toString('ascii',1,4),'PNG')
+  }
+ }
  // Every public sitemap route must return 200 without overflow at 360px.
  const xml=await (await fetch(base+'/sitemap.xml')).text()
  const urls=[...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(x=>x[1])

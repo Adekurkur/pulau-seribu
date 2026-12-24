@@ -11,6 +11,23 @@ function slide(i){
 }
 document.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>slide(index+Number(b.dataset.step)))
 
+const protectedContent = $('[data-protected-content]')
+if (protectedContent) {
+ const isEditable = element => element?.closest?.('input, textarea, [contenteditable="true"]')
+ document.addEventListener('copy', event => {
+  if (isEditable(event.target) || isEditable(document.activeElement)) return
+  const selection = window.getSelection()
+  if (selection?.rangeCount && !selection.isCollapsed && selection.getRangeAt(0).intersectsNode(protectedContent)) {
+   event.preventDefault()
+  }
+ })
+ for (const type of ['contextmenu', 'dragstart']) {
+  protectedContent.addEventListener(type, event => {
+   if (event.target instanceof HTMLImageElement) event.preventDefault()
+  })
+ }
+}
+
 const gallery = $('[data-package-gallery]')
 if (gallery) {
  const mainPhoto = gallery.querySelector(':scope > img')
