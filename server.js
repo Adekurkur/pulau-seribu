@@ -208,7 +208,7 @@ export const server = http.createServer(async (req, res) => {
       { phone, label: settings.phoneLabel || 'Agen 1' },
       { phone: settings.phoneSecond, label: settings.phoneSecondLabel || 'Agen 2' }
     ].filter((agent, index) => agent.phone && (index === 0 || agent.phone !== phone));
-    const websiteLogo = h(media(settings.logo)?.thumb || '/gama-website-logo.webp');
+    const websiteLogo = h(media(settings.logo)?.thumb || '/gama-brand-logo.webp');
     const logo = '<a class="logo" href="/"><img width="52" height="52" src="' + websiteLogo + '" alt=""><span class="logo-name">' + brand + '<small>Gama Travel Agent</small></span></a>';
     const packages = data.packages,
       destinations = data.destinations,
