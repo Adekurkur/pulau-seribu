@@ -4,7 +4,7 @@ Website publik dan CMS internal untuk review lokal. Foto masih berupa ilustrasi 
 
 ## Menjalankan
 
-Jalankan `npm install` lalu `npm start`. Website tersedia di http://localhost:3000 dan panel di http://localhost:3000/admin. Buat Super Admin pertama melalui form setup. Tidak ada akun atau password bawaan.
+Jalankan `npm install` lalu `npm start`. Website tersedia di http://localhost:3000 dan panel di http://localhost:3000/carik. Buat Super Admin pertama melalui form setup. Tidak ada akun atau password bawaan.
 
 Setup tanpa token hanya diizinkan dari loopback. Untuk deployment di host lain, gunakan SETUP_TOKEN yang panjang dan acak sebelum membuka setup. Hapus nilai tersebut setelah akun dibuat. Gunakan HTTPS dan SITE_URL yang sesuai origin publik. Domain belum dibeli atau dipublikasikan oleh proyek ini.
 

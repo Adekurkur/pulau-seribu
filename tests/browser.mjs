@@ -15,7 +15,7 @@ try{
  const p=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404'))errors.push(m.text())})
- await p.goto(base+'/admin')
+ await p.goto(base+'/carik')
  await p.getByLabel('Email',{exact:true}).fill('review@example.test')
  await p.getByLabel('Password (minimal 12 karakter)').fill('Review-Test-Password-2026')
  await p.getByRole('button',{name:'Buat akun pemilik'}).click()
@@ -163,7 +163,7 @@ try{
  for(const url of urls){const r=await p.goto(url);assert.equal(r.status(),200,url);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,url)}
 
  await p.setViewportSize({width:1440,height:1000})
- await p.goto(base+'/admin')
+ await p.goto(base+'/carik')
  await p.locator('[data-nav=users]').click()
  await p.getByRole('button',{name:'+ Tambah pengguna'}).click()
  await p.getByLabel('Email',{exact:true}).fill('admin-review@example.test')
@@ -173,7 +173,9 @@ try{
  await p.locator('#confirm').getByRole('button',{name:'Lanjutkan'}).click()
  await p.getByRole('cell',{name:'admin-review@example.test'}).waitFor()
  const adminPage=await browser.newPage({viewport:{width:1440,height:1000}})
- await adminPage.goto(base+'/admin')
+ await adminPage.goto(base+'/admin#bookmark')
+ assert.equal(new URL(adminPage.url()).pathname,'/carik')
+ assert.equal(new URL(adminPage.url()).hash,'#bookmark')
  await adminPage.getByLabel('Email',{exact:true}).fill('admin-review@example.test')
  await adminPage.getByLabel('Password',{exact:true}).fill('Review-Admin-Password-2026')
  await adminPage.getByRole('button',{name:'Masuk ke panel'}).click()

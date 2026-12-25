@@ -24,6 +24,16 @@ async function save(type,id,data,action='draft',cookie=owner,version){const r=aw
 test('Phase 2 CMS acceptance',async t=>{
  await start()
  try{
+ await t.test('panel route, compatible redirects, and reserved page slug',async()=>{
+ const panel=await fetch(base+'/carik',{redirect:'manual'})
+ assert.equal(panel.status,200)
+ assert.match(panel.headers.get('x-robots-tag'),/noindex/)
+ const old=await fetch(base+'/admin?source=bookmark',{redirect:'manual'})
+ assert.equal(old.status,308)
+ assert.equal(old.headers.get('location'),'/carik?source=bookmark')
+ const robots=await (await fetch(base+'/robots.txt')).text()
+ assert.match(robots,/Disallow: \/carik/)
+ })
  await t.test('setup, authentication, CSRF and session',async()=>{
  assert.equal((await api('content',undefined,'')).status,401)
  assert.equal((await api('setup',{email:'owner@example.test',password:'Valid-Test-Password-2026'},'','https://evil.test')).status,403)
@@ -37,6 +47,9 @@ test('Phase 2 CMS acceptance',async t=>{
  await t.test('RBAC, direct endpoints, role downgrade',async()=>{
  const s=await record('settings','site'),p=await record('packages','ST01')
  assert.equal((await save('settings','site',s.data,'draft',editor)).status,403)
+ const reserved=await save('pages','reserved-carik',{...defaults(schemas.pages.fields),title:'Uji',slug:'carik',body:'Uji slug'})
+ assert.equal(reserved.status,400)
+ assert.match(reserved.data.error,/Slug digunakan halaman sistem/)
  assert.equal((await save('packages','ST01',p.data,'publish',marketing)).status,403)
  assert.equal((await save('packages','ST01',{...p.data,title:'forbidden'},'draft',ops)).status,403)
  assert.equal((await api('users',undefined,editor)).status,403)
@@ -77,7 +90,12 @@ test('Phase 2 CMS acceptance',async t=>{
  assert.equal(quote.status,201)
  const invoice=await api('documents',{kind:'invoice',sourceId:quote.data.id,date:'2026-12-19'},admin)
  assert.equal(invoice.status,201)
- assert.equal((await fetch(base+'/admin/document/'+invoice.data.id+'/print',{headers:{cookie:admin}})).status,200)
+ const printPath='/carik/document/'+invoice.data.id+'/print'
+ assert.equal((await fetch(base+printPath)).status,401)
+ assert.equal((await fetch(base+printPath,{headers:{cookie:admin}})).status,200)
+ const oldPrint=await fetch(base+'/admin/document/'+invoice.data.id+'/print',{redirect:'manual'})
+ assert.equal(oldPrint.status,308)
+ assert.equal(oldPrint.headers.get('location'),printPath)
  const history=await api('history',undefined,admin)
  assert.equal(history.status,200)
  assert.ok(history.data.some(r=>r.type==='articles'&&r.entity===published.data.id))
@@ -191,6 +209,7 @@ test('Phase 2 CMS acceptance',async t=>{
  })
  await t.test('password reset is one-use and revokes sessions',async()=>{
  const result=await api('reset-link',{email:'editor@example.test'})
+ assert.match(result.data.path,/^\/carik#reset=[a-f0-9]{64}$/)
  const token=result.data.path.split('=')[1]
  const h=(await api('history')).data;assert.ok(!JSON.stringify(h).includes(token))
  assert.equal((await api('reset',{token,password:'Changed-Test-Password-2026'},'')).status,200)

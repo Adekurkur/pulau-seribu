@@ -13,5 +13,5 @@ if (!email || !(await db.prepare('SELECT email FROM users WHERE email=? AND acti
     await log('local-maintainer', 'users', email, 'Pemulihan akun melalui CLI');
   });
   console.log('Tautan sekali pakai, berlaku 30 menit. Simpan secara pribadi.');
-  console.log((process.env.SITE_URL || 'http://localhost:' + (process.env.PORT || 3000)) + '/admin#reset=' + token);
+  console.log((process.env.SITE_URL || 'http://localhost:' + (process.env.PORT || 3000)) + '/carik#reset=' + token);
 }

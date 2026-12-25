@@ -133,7 +133,11 @@ async function save(user, type, id, data, version, action) {
 export async function cms(req, res) {
   const url = new URL(req.url, 'http://localhost'),
     path = url.pathname;
-  if (!path.startsWith('/api/admin') && path !== '/admin' && path !== '/admin/' && !/^\/admin\/document\/[a-f0-9-]{36}\/print$/.test(path)) return false;
+  const panel = path === '/carik' || path === '/carik/';
+  const documentPrint = path.match(/^\/(carik|admin)\/document\/([a-f0-9-]{36})\/print$/);
+  const oldPanel = path === '/admin' || path === '/admin/';
+  const oldDocument = documentPrint?.[1] === 'admin';
+  if (!path.startsWith('/api/admin') && !panel && !oldPanel && !documentPrint) return false;
   const headers = {
     'Cache-Control': 'no-store',
     'X-Robots-Tag': 'noindex, nofollow',
@@ -148,7 +152,13 @@ export async function cms(req, res) {
     });
     res.end(JSON.stringify(data));
   };
-  if (path === '/admin' || path === '/admin/') {
+  if (oldPanel || oldDocument) {
+    const destination = oldDocument ? '/carik' + path.slice('/admin'.length) : '/carik';
+    res.writeHead(308, { ...headers, Location: destination + url.search });
+    res.end();
+    return true;
+  }
+  if (panel) {
     res.writeHead(200, {
       ...headers,
       'Content-Type': 'text/html; charset=utf-8'
@@ -157,10 +167,10 @@ export async function cms(req, res) {
     return true;
   }
   try {
-    if (/^\/admin\/document\/[a-f0-9-]{36}\/print$/.test(path)) {
+    if (documentPrint) {
       const viewer = await session(req);
       if (!viewer) throw new Fault('Masuk ke admin terlebih dahulu', 401);
-      const printable = await printDocument(path.split('/')[3], viewer);
+      const printable = await printDocument(documentPrint[2], viewer);
       res.writeHead(200, {...headers, 'Content-Type':'text/html; charset=utf-8'});
       res.end(printable);
       return true;
@@ -385,7 +395,7 @@ export async function cms(req, res) {
         await log(user.email, 'users', e, 'Buat tautan reset (30 menit)');
       });
       send(200, {
-        path: '/admin#reset=' + token
+        path: '/carik#reset=' + token
       });
       return true;
     }

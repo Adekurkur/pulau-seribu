@@ -1,11 +1,11 @@
 import {schemas,defaults,route,packageSectionFields,roles,canAccessDocuments,canEditBusinessProfile} from './admin-schema.js?v=admin-role'
-import {documentsUI} from './documents.js?v=admin-role'
+import {documentsUI} from './documents.js?v=carik'
 import {descriptionLink,descriptionMarks,descriptionSizes,descriptionText} from './description-format.js?v=description-links'
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const date=x=>new Date(x).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'})
 let user,records=[],permissions=[],publish=false,view='dashboard',edit=null,dirty=false,filter='',status='',page=1,noticeTimer
 const labels={dashboard:'Ringkasan',history:'Riwayat perubahan',users:'Pengguna',account:'Akun saya'}
-const brand='<a class="brand" href="/admin"><img src="/gama-brand-logo.webp" alt=""><span>GTA<small>GAMA TRAVEL AGENT</small></span></a>'
+const brand='<a class="brand" href="/carik"><img src="/gama-brand-logo.webp" alt=""><span>GTA<small>GAMA TRAVEL AGENT</small></span></a>'
 async function api(path,data){
  const r=await fetch('/api/admin/'+path,{method:data===undefined?'GET':'POST',headers:data===undefined?{}:{'Content-Type':'application/json'},body:data===undefined?undefined:JSON.stringify(data)})
  const result=await r.json();if(!r.ok){if(r.status===401&&user){user=null;dirty=false;await start()}throw Error(result.error||'Permintaan gagal')}
@@ -340,7 +340,7 @@ async function start(){
  }
  await go('dashboard')
 }
-function historyReplace(){window.history.replaceState(null,'','/admin')}
+function historyReplace(){window.history.replaceState(null,'','/carik')}
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('.sidebar')?.classList.remove('open');$('.mobilemenu')?.setAttribute('aria-expanded','false')}})
 start().catch(error)
