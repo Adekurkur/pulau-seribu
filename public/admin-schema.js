@@ -48,9 +48,13 @@ export const schemas={
 }
 export const roles={
  'Super Admin':Object.keys(schemas),
+ 'Admin':Object.keys(schemas).filter(type=>type!=='settings'),
  'Marketing':['packages'],
  'Content Editor':['destinations','categories','regions','facilities','meetingPoints','articles','faqs','testimonials','pages','media'],
  'Operasional':['packages']
 }
+export const canPublishContent=role=>role==='Super Admin'||role==='Admin'
+export const canAccessDocuments=role=>canPublishContent(role)||role==='Marketing'
+export const canEditBusinessProfile=role=>role==='Super Admin'||role==='Marketing'
 export function defaults(fields){return Object.fromEntries(fields.map(f=>[f.key,f.default??(['rows','refs','medias','lines'].includes(f.type)?[]:f.type==='boolean'?false:f.type==='number'?null:'')]))}
 export const route=(type,d)=>type==='packages'?'/paket/'+d.slug:type==='destinations'?'/destinasi/'+d.slug:type==='articles'?'/blog/'+d.slug:type==='categories'?'/jenis/'+d.slug:type==='regions'?'/wilayah/'+d.slug:type==='pages'?'/'+d.slug:type==='settings'?'/':type==='faqs'?'/faq':type==='testimonials'?'/testimoni':null

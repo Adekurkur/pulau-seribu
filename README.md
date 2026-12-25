@@ -37,7 +37,7 @@ Perubahan slug menghasilkan redirect 301. Slug harus unik dan tidak berbenturan 
 
 ## Penawaran dan Invoice lokal
 
-Super Admin dan Marketing dapat membuka **Penawaran** atau **Invoice** dari bagian Master Data Dokumen di admin. Isi **Identitas bisnis** sekali untuk nama, alamat, kontak, identitas pajak, dan rekening yang tampil di dokumen. Buat penawaran dengan pelanggan dan rincian biaya. Invoice dapat dibuat manual atau melalui tombol **Buat Invoice dari Penawaran** pada penawaran yang sudah tersimpan. Nomor `PEN-TAHUN-0001` dan `INV-TAHUN-0001` dibuat otomatis, dengan riwayat perubahan di audit CMS.
+Super Admin, Admin, dan Marketing dapat membuka **Penawaran** atau **Invoice** dari bagian Master Data Dokumen. Super Admin dan Marketing dapat mengisi **Identitas bisnis**, termasuk nama, alamat, kontak, identitas pajak, dan rekening. Buat penawaran dengan pelanggan dan rincian biaya. Invoice dapat dibuat manual atau melalui tombol **Buat Invoice dari Penawaran** pada penawaran yang sudah tersimpan. Nomor `PEN-TAHUN-0001` dan `INV-TAHUN-0001` dibuat otomatis, dengan riwayat perubahan di audit CMS.
 
 Setelah dokumen disimpan, buka **Cetak / Simpan PDF**, lalu pilih printer atau **Save as PDF** di dialog browser. Dokumen ini hanya dapat dibuka oleh pengguna admin yang berwenang. Status pembayaran ditandai manual; fitur ini belum melakukan pembayaran atau pengiriman otomatis.
 
@@ -54,11 +54,12 @@ Matriks berikut merupakan pilihan implementasi untuk review.
 | Role | Kemampuan |
 |---|---|
 | Super Admin | Semua form, publikasi, arsip, pengguna, tautan reset, seluruh riwayat |
+| Admin | Kelola, terbitkan, dan arsipkan konten serta media. Buat, edit, dan cetak dokumen. Akses riwayat konten dan dokumen. |
 | Marketing | Draft paket, harga, varian, itinerary, jadwal, preview dan riwayat paket |
 | Content Editor | Draft destinasi, kategori, wilayah, fasilitas, titik temu, artikel, FAQ, testimoni, halaman, media dan riwayatnya |
 | Operasional | Hanya mengubah draft jadwal/mode jadwal/kapasitas paket, preview dan riwayat paket |
 
-Pemeriksaan dijalankan di backend, termasuk direct API dan preview. Semua role bisa mengganti password sendiri dan keluar. Publikasi terpusat pada Super Admin. Pengguna yang dinonaktifkan atau diubah role-nya kehilangan sesi lama. Sistem mempertahankan minimal satu Super Admin aktif.
+Pemeriksaan dijalankan di backend, termasuk API dan preview. Semua role bisa mengganti password sendiri dan keluar. Pengaturan website dan akses pengguna ditangani oleh Super Admin. Pengguna yang dinonaktifkan atau diubah role-nya kehilangan sesi lama. Sistem mempertahankan minimal satu Super Admin aktif.
 
 Super Admin dapat membuat tautan reset sekali pakai dengan masa berlaku 30 menit. Pengiriman tautan dilakukan manual melalui kanal pribadi. Integrasi email otomatis belum dikonfigurasi. Jika pemilik tunggal lupa password, pemelihara lokal dapat menjalankan `npm run reset-password -- email-pemilik` menggunakan DATA_DIR yang sama. Token hanya ditampilkan sekali di terminal, disimpan sebagai hash, dan tidak masuk audit.
 

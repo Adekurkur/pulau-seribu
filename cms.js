@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypt
 import { readFileSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 import { db, dir, row, records, unpack, transaction, log, route, remoteDatabase, readOnlyDeployment } from './lib/store.js';
-import { schemas, roles, defaults, packageSectionFields } from './public/admin-schema.js';
+import { schemas, roles, defaults, packageSectionFields, canPublishContent } from './public/admin-schema.js';
 import { validate, references, Fault } from './lib/validate.js';
 import { documentApi, printDocument } from './lib/documents.js';
 const digest = s => createHash('sha256').update(s).digest('hex');
@@ -58,8 +58,11 @@ const publicUser = u => ({
   role: u.role,
   active: !!u.active
 });
-function requireAdmin(user) {
+function requireSuperAdmin(user) {
   if (user.role !== 'Super Admin') throw new Fault('Hanya Super Admin dapat melakukan tindakan ini.', 403);
+}
+function requirePublisher(user, type) {
+  if (!canPublishContent(user.role) || !can(user, type)) throw new Fault('Anda tidak memiliki izin publikasi atau arsip untuk konten ini.', 403);
 }
 function assertVersion(r, v) {
   if (!r || r.version !== v) throw new Fault('Konten sudah berubah. Muat ulang sebelum menyimpan agar perubahan rekan Anda tetap terjaga.', 409);
@@ -76,7 +79,7 @@ async function checkArchive(type, id) {
 async function save(user, type, id, data, version, action) {
   if (!can(user, type)) throw new Fault('Anda tidak memiliki hak akses untuk konten ini.', 403);
   const existing = unpack(await row(type, id));
-  if (action === 'publish') requireAdmin(user);
+  if (action === 'publish') requirePublisher(user, type);
   if (existing) assertVersion(existing, version);else if (version !== 0) throw new Fault('Konten tidak ditemukan', 404);
   if (schemas[type].singleton && id !== 'site') throw new Fault('Pengaturan tidak dapat diduplikasi');
   if (existing?.archived) throw new Fault('Pulihkan arsip sebelum mengedit');
@@ -263,9 +266,9 @@ export async function cms(req, res) {
     }
     if (path === '/api/admin/content' && req.method === 'GET') {
       send(200, {
-        records: await records(),
+        records: (await records()).filter(r => r.type !== 'settings' || can(user, 'settings')),
         permissions: roles[user.role],
-        publish: user.role === 'Super Admin'
+        publish: canPublishContent(user.role)
       });
       return true;
     }
@@ -275,7 +278,7 @@ export async function cms(req, res) {
       return true;
     }
     if (path === '/api/admin/archive' && req.method === 'POST') {
-      requireAdmin(user);
+      requirePublisher(user, b.type);
       const r = unpack(await row(b.type, b.id));
       assertVersion(r, b.version);
       await checkArchive(b.type, b.id);
@@ -297,7 +300,7 @@ export async function cms(req, res) {
       return true;
     }
     if (path === '/api/admin/unarchive' && req.method === 'POST') {
-      requireAdmin(user);
+      requirePublisher(user, b.type);
       const r = unpack(await row(b.type, b.id));
       assertVersion(r, b.version);
       await transaction(async () => {
@@ -316,9 +319,16 @@ export async function cms(req, res) {
     if (path === '/api/admin/history' && req.method === 'GET') {
       const type = url.searchParams.get('type'),
         id = url.searchParams.get('id');
-      if (user.role !== 'Super Admin' && (!type || !can(user, type))) throw new Fault('Akses riwayat ditolak', 403);
+      const superAdmin = user.role === 'Super Admin';
+      const admin = user.role === 'Admin';
+      const historyTypes = admin ? [...roles.Admin, 'business_documents'] : roles[user.role];
+      if (!superAdmin && (type ? !historyTypes?.includes(type) : !admin)) throw new Fault('Akses riwayat ditolak', 403);
       const offset = Math.max(0, Math.floor(Number(url.searchParams.get('offset')) || 0));
-      const entries = type ? await db.prepare('SELECT * FROM history WHERE type=? AND entity=? ORDER BY id DESC LIMIT 50 OFFSET ?').all(type, id, offset) : await db.prepare('SELECT * FROM history ORDER BY id DESC LIMIT 50 OFFSET ?').all(offset);
+      const page = ' ORDER BY id DESC LIMIT 50 OFFSET ?';
+      let entries;
+      if (type) entries = await db.prepare('SELECT * FROM history WHERE type=? AND entity=?' + page).all(type, id, offset);
+      else if (superAdmin) entries = await db.prepare('SELECT * FROM history' + page).all(offset);
+      else entries = await db.prepare(`SELECT * FROM history WHERE type IN (${historyTypes.map(() => '?').join(',')})` + page).all(...historyTypes, offset);
       send(200, entries.map(r => ({
         ...r,
         before: JSON.parse(r.before),
@@ -339,15 +349,15 @@ export async function cms(req, res) {
       return true;
     }
     if (path === '/api/admin/users' && req.method === 'GET') {
-      requireAdmin(user);
+      requireSuperAdmin(user);
       send(200, (await db.prepare('SELECT email,role,active FROM users ORDER BY email').all()).map(publicUser));
       return true;
     }
     if (path === '/api/admin/users' && req.method === 'POST') {
-      requireAdmin(user);
+      requireSuperAdmin(user);
       const e = email(b.email),
         old = await db.prepare('SELECT * FROM users WHERE email=?').get(e);
-      if (!roles[b.role] || typeof b.active !== 'boolean') throw new Fault('Role atau status tidak valid');
+      if (!Object.hasOwn(roles, b.role) || typeof b.active !== 'boolean') throw new Fault('Role atau status tidak valid');
       if (!old) password(b.password);
       if (old?.role === 'Super Admin' && (b.role !== 'Super Admin' || !b.active) && (await db.prepare("SELECT COUNT(*) n FROM users WHERE role='Super Admin' AND active=1").get()).n <= 1) throw new Fault('Minimal satu Super Admin aktif harus tersedia');
       await transaction(async () => {
@@ -365,7 +375,7 @@ export async function cms(req, res) {
       return true;
     }
     if (path === '/api/admin/reset-link' && req.method === 'POST') {
-      requireAdmin(user);
+      requireSuperAdmin(user);
       const e = email(b.email);
       if (!(await db.prepare('SELECT email FROM users WHERE email=? AND active=1').get(e))) throw new Fault('Pengguna aktif tidak ditemukan', 404);
       const token = randomBytes(32).toString('hex');

@@ -1,16 +1,16 @@
 const e=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const money=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
 const today=()=>new Date().toISOString().slice(0,10);
-export function documentsUI(api,root,notify){
+export function documentsUI(api,root,notify,canEditProfile){
  let list=[],kind='quote',current=null;
  const load=async()=>{list=await api('documents')};
  const btn=(id,label)=>'<button type="button" data-open="'+e(id)+'">'+label+'</button>';
  async function index(type='quote'){
   kind=type;current=null;await load();
   const rows=list.filter(d=>d.kind===type);
-  root.innerHTML='<div class="pagehead"><div><h1>'+(type==='quote'?'Penawaran':'Invoice')+'</h1><p>Dokumen tersimpan lokal. Cetak atau simpan PDF dari halaman dokumen.</p></div><div class="actions"><button id="profile">Identitas bisnis</button><button class="primary" id="create">+ Buat '+(type==='quote'?'penawaran':'invoice')+'</button></div></div><div class="card tablewrap"><table><thead><tr><th>Nomor</th><th>Pelanggan</th><th>Tanggal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(rows.length?rows.map(d=>'<tr><td>'+e(d.number)+'</td><td>'+e(d.customer)+'</td><td>'+e(d.date)+'</td><td>'+money(d.total)+'</td><td>'+e(d.status)+'</td><td>'+btn(d.id,'Buka →')+'</td></tr>').join(''):'<tr><td colspan="6">Belum ada dokumen.</td></tr>')+'</tbody></table></div>';
+  root.innerHTML='<div class="pagehead"><div><h1>'+(type==='quote'?'Penawaran':'Invoice')+'</h1><p>Dokumen tersimpan lokal. Cetak atau simpan PDF dari halaman dokumen.</p></div><div class="actions">'+(canEditProfile?'<button id="profile">Identitas bisnis</button>':'')+'<button class="primary" id="create">+ Buat '+(type==='quote'?'penawaran':'invoice')+'</button></div></div><div class="card tablewrap"><table><thead><tr><th>Nomor</th><th>Pelanggan</th><th>Tanggal</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(rows.length?rows.map(d=>'<tr><td>'+e(d.number)+'</td><td>'+e(d.customer)+'</td><td>'+e(d.date)+'</td><td>'+money(d.total)+'</td><td>'+e(d.status)+'</td><td>'+btn(d.id,'Buka →')+'</td></tr>').join(''):'<tr><td colspan="6">Belum ada dokumen.</td></tr>')+'</tbody></table></div>';
   root.querySelector('#create').onclick=()=>edit({kind:type,date:today(),due:'',customer:'',customerAddress:'',customerEmail:'',customerPhone:'',subject:'',items:[{description:'',quantity:1,unit:'orang',price:0,duration:''}],discount:0,taxPercent:0,notes:'',terms:'',status:'draft'});
-  root.querySelector('#profile').onclick=profile;
+  if(canEditProfile) root.querySelector('#profile').onclick=profile;
   root.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>edit(list.find(x=>x.id===b.dataset.open)));
  }
  function itemRow(r,i){return '<div class="docitem" data-item="'+i+'"><label>Uraian<input name="description" required value="'+e(r.description)+'"></label><label>Jumlah<input name="quantity" type="number" min="0.01" step="0.01" required value="'+e(r.quantity)+'"></label><label>Satuan<input name="unit" required value="'+e(r.unit)+'"></label><label>Harga satuan (Rp)<input name="price" type="number" min="0" step="1" required value="'+e(r.price)+'"></label><label>Durasi (opsional)<input name="duration" value="'+e(r.duration||'')+'" placeholder="2 hari 1 malam"></label><button type="button" data-remove="'+i+'" aria-label="Hapus baris">×</button></div>'}
